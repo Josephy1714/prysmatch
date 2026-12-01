@@ -103,17 +103,17 @@ namespace Prysmatch.Players
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * shoulder * 0.93f;
-                Transform upperArm = AddLoft("UpperArm", visualRoot,
+                Transform upperArm = AddLoft(side < 0 ? "LeftUpperArm" : "RightUpperArm", visualRoot,
                     new Vector3(x, 1.27f, 0), skinMat,
                     new[] { new Vector3(0.085f, 0.075f, 0.075f), new Vector3(0.071f, 0.065f, 0.065f),
                             new Vector3(0.055f, 0.05f, 0.05f) }, new[] { 0f, 0.58f, 1f });
                 upperArm.localRotation = Quaternion.Euler(0, 0, side * -9f);
-                Transform forearm = AddLoft("Forearm", visualRoot,
+                Transform forearm = AddLoft(side < 0 ? "LeftForearm" : "RightForearm", visualRoot,
                     new Vector3(x + side * 0.045f, 0.96f, 0), skinMat,
                     new[] { new Vector3(0.058f, 0.055f, 0.052f), new Vector3(0.048f, 0.045f, 0.044f),
                             new Vector3(0.036f, 0.035f, 0.034f) }, new[] { 0f, 0.55f, 1f });
                 forearm.localRotation = Quaternion.Euler(0, 0, side * -5f);
-                AddEllipsoid("Hand", visualRoot, new Vector3(x + side * 0.065f, 0.84f, 0),
+                AddEllipsoid(side < 0 ? "LeftHand" : "RightHand", visualRoot, new Vector3(x + side * 0.065f, 0.84f, 0),
                     new Vector3(0.045f, 0.075f, 0.032f), skinMat);
             }
 
@@ -121,12 +121,12 @@ namespace Prysmatch.Players
             for (int side = -1; side <= 1; side += 2)
             {
                 float lx = side * 0.125f * buildScale;
-                AddLoft("Thigh", visualRoot, new Vector3(lx, 0.70f, 0), skinMat,
+                AddLoft(side < 0 ? "LeftThigh" : "RightThigh", visualRoot, new Vector3(lx, 0.70f, 0), skinMat,
                     new[] { new Vector3(0.105f, 0.10f, 0.095f), new Vector3(0.09f, 0.085f, 0.08f),
                             new Vector3(0.068f, 0.065f, 0.065f) }, new[] { 0f, 0.48f, 1f });
                 AddEllipsoid("Knee", visualRoot, new Vector3(lx, 0.34f, 0.005f),
                     new Vector3(0.069f, 0.07f, 0.068f), skinMat);
-                AddLoft("SockCalf", visualRoot, new Vector3(lx, 0.32f, 0), socksMat,
+                AddLoft(side < 0 ? "LeftSockCalf" : "RightSockCalf", visualRoot, new Vector3(lx, 0.32f, 0), socksMat,
                     new[] { new Vector3(0.061f, 0.06f, 0.06f), new Vector3(0.052f, 0.05f, 0.05f),
                             new Vector3(0.044f, 0.043f, 0.043f) }, new[] { 0f, 0.55f, 1f });
                 AddEllipsoid("Boot", visualRoot, new Vector3(lx, 0.075f, 0.045f),
@@ -140,6 +140,9 @@ namespace Prysmatch.Players
                 new Vector3(0.045f, 0.10f, 0.12f), trimMat);
             AddEllipsoid("RightShoulderTrim", visualRoot, new Vector3(shoulder * 0.91f, 1.31f, 0),
                 new Vector3(0.045f, 0.10f, 0.12f), trimMat);
+
+            ProceduralPlayerMotion motion = visualRoot.gameObject.AddComponent<ProceduralPlayerMotion>();
+            motion.BindGeneratedRig(visualRoot);
         }
 
         private void AddFace(Transform head, Material skin, Material eyes, Material whites, Material hair)
