@@ -162,7 +162,7 @@ function spawnLevel(n){
  });
  $('#level').textContent=String(n).padStart(2,'0');$('#district').textContent=themes[Math.floor((n-1)/5)%themes.length].place;
  $('#left').textContent=vehicles.length;$('#moves').textContent='0';$('#escaped').textContent='0';
- $('#difficulty').textContent=vehicles.length+' CARS';$('#progress').style.width=((n-1)/29*100)+'%';
+ const difficulty=$('#difficulty');if(difficulty)difficulty.textContent=vehicles.length+' CARS';$('#progress').style.width=((n-1)/29*100)+'%';
 }
 function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2100)}
 function audio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
