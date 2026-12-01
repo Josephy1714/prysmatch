@@ -39,6 +39,7 @@ namespace Prysmatch.Players
             if (GetComponentInChildren<Renderer>() == null)
                 gameObject.AddComponent<ProceduralPlayerAppearance>();
             proceduralMotion = GetComponentInChildren<ProceduralPlayerMotion>();
+            ConfigureGeneratedAppearance();
             if (ballControlAnchor == null)
             {
                 GameObject anchor = new GameObject("BallControlAnchor");
