@@ -97,6 +97,12 @@ namespace Prysmatch.Teams
 
             nextBallDecisionTime = Time.time + possessionDecisionInterval;
             PlayerAgent owner = ballGameplay.CurrentOwner;
+            if (owner.Role == PlayerRole.Goalkeeper)
+            {
+                if (ballGameplay.TryLoftedPass()) return;
+                owner.SetMoveInput(Vector2.zero, false);
+                return;
+            }
             float distanceToGoal = Vector3.Distance(owner.transform.position, attackingGoal.position);
             float shootingRating = owner.Attributes != null ? owner.Attributes.shooting / 99f : 0.6f;
             float roll = Random.value;
