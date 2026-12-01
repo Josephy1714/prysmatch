@@ -94,6 +94,15 @@ function buildEnvironment(themeIndex){
  // Four clearly marked exit roads and directional lane dashes
  const lane=std(t.night?0x8bb6c6:0xe5c979,.7);
  for(let i=0;i<5;i++){const p=-4.8+i*2.4;cube(scene,.09,.014,1.15,lane,p,.005,8.8);cube(scene,.09,.014,1.15,lane,p,.005,-8.8);cube(scene,1.15,.014,.09,lane,8.8,.005,p);cube(scene,1.15,.014,.09,lane,-8.8,.005,p)}
+ // Dashed lane guides on the perimeter highway, giving the exits a clear road to join.
+ const roadDash=std(t.night?0x9cb8d7:0xf2e7c7,.7);
+ for(let i=-4;i<=4;i++){
+  const p=i*2.15;
+  for(const side of [-1,1]){
+   cube(scene,.12,.018,.92,roadDash,p,.008,side*9.15);
+   cube(scene,.92,.018,.12,roadDash,side*9.15,.008,p);
+  }
+ }
  // Crosswalks and road arrows at each side
  const cross=std(0xe8e8df,.8);
  for(let i=0;i<6;i++){const p=-2.7+i*1.08;cube(scene,.72,.018,.18,cross,p,.006,7.7);cube(scene,.72,.018,.18,cross,p,.006,-7.7);cube(scene,.18,.018,.72,cross,7.7,.006,p);cube(scene,.18,.018,.72,cross,-7.7,.006,p)}
@@ -232,10 +241,10 @@ function exitCar(v){
  // A broad quarter-turn carries the car from the exit spur into the perimeter highway.
  const turnRadius=1.9;
  let control,end,tangent;
- if(v.orient==='h'&&dir>0){control=new THREE.Vector3(12.4,.03,sideStart.z);end=new THREE.Vector3(12.4,.03,sideStart.z+turnRadius);tangent=new THREE.Vector3(0,0,1)}
- else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-12.4,.03,sideStart.z);end=new THREE.Vector3(-12.4,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
- else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,12.4);end=new THREE.Vector3(sideStart.x-turnRadius,.03,12.4);tangent=new THREE.Vector3(-1,0,0)}
- else{control=new THREE.Vector3(sideStart.x,.03,-12.4);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-12.4);tangent=new THREE.Vector3(1,0,0)}
+ if(v.orient==='h'&&dir>0){control=new THREE.Vector3(11.6,.03,sideStart.z);end=new THREE.Vector3(11.6,.03,sideStart.z+turnRadius);tangent=new THREE.Vector3(0,0,1)}
+ else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-11.6,.03,sideStart.z);end=new THREE.Vector3(-11.6,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
+ else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,11.6);end=new THREE.Vector3(sideStart.x-turnRadius,.03,11.6);tangent=new THREE.Vector3(-1,0,0)}
+ else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
  const cruise=27,turnDuration=1.05,straightDuration=Math.max(.9,straight*.13),cruiseDuration=cruise/5.2,total=straightDuration+turnDuration+cruiseDuration;
  setTimeout(()=>driveSound(dx||dz),260);v.tail.emissiveIntensity=1.5;
  const animate=now=>{
