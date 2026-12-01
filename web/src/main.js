@@ -94,7 +94,7 @@ function buildEnvironment(themeIndex){
  // Four clearly marked exit roads and directional lane dashes
  const lane=std(t.night?0x8bb6c6:0xe5c979,.7);
  for(let i=0;i<5;i++){const p=-4.8+i*2.4;cube(scene,.09,.014,1.15,lane,p,.005,8.8);cube(scene,.09,.014,1.15,lane,p,.005,-8.8);cube(scene,1.15,.014,.09,lane,8.8,.005,p);cube(scene,1.15,.014,.09,lane,-8.8,.005,p)}
- // Dashed lane guides on the perimeter highway, giving the exits a clear road to join.
+ // Visible dashed lane guides on the perimeter highway, giving the exits a clear road to join.
  const roadDash=std(t.night?0x9cb8d7:0xf2e7c7,.7);
  for(let i=-4;i<=4;i++){
   const p=i*2.15;
