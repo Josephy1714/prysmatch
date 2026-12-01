@@ -25,6 +25,8 @@ namespace Prysmatch.Players
         public PlayerRole Role { get; private set; }
         public int FormationSlot { get; private set; }
         public PlayerAttributes Attributes => attributes;
+        public Vector3 Forward => transform.forward;
+        public Vector3 BallControlPoint => transform.TransformPoint(new Vector3(0f, 0.55f, 0.9f));
 
         private void Awake()
         {
