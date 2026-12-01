@@ -1,64 +1,50 @@
-name: PRYSMATCH Android APK
+name: GRIDLOCK ESCAPE Android APK
 on:
   push:
-    branches:
-      - development/capacitor-threejs
-    paths:
-      - 'web/**'
-      - '.github/workflows/android-capacitor-apk.yml'
+    branches: [games/gridlock-escape]
+    paths: ['web/**','.github/workflows/android-capacitor-apk.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build-apk:
-    name: Build installable Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PRYSMATCH
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install web dependencies
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Install dependencies
         working-directory: web
         run: npm install
-      - name: Build 3D game
+      - name: Build game
         working-directory: web
         run: npm run build
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Add Android platform and sync
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Package Android
         working-directory: web
         run: |
           npx cap add android
           npx cap sync android
-      - name: Force landscape orientation
+      - name: Lock portrait orientation
         working-directory: web
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          marker = 'android:name=".MainActivity"'
-          if marker not in s:
-              raise SystemExit("MainActivity declaration not found; refusing to build with uncertain orientation")
-          s = s.replace(marker, marker + ' android:screenOrientation="landscape"', 1)
-          p.write_text(s)
-          print("PRYSMATCH MainActivity locked to landscape")
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          marker='android:name=".MainActivity"'
+          if marker not in s: raise SystemExit("MainActivity missing")
+          p.write_text(s.replace(marker,marker+' android:screenOrientation="portrait"',1))
           PY
-      - name: Build debug APK
+      - name: Build APK
         working-directory: web/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-      - name: Publish APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: PRYSMATCH-Android-APK
+          name: GRIDLOCK-ESCAPE-APK
           path: web/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
