@@ -8,7 +8,7 @@ This folder contains the first C# foundation for PRYSMATCH.
 - **Players:** data-driven player attributes, role identity, formation-slot tracking, and a CharacterController locomotion prototype with acceleration, turning, sprint and jump.
 - **Ball:** Rigidbody-based football prototype with kick impulse, lift and spin.
 - **Formation:** initial 4-3-3 local pitch positions.
-- **Teams:** validated 18-player squad data (11 starters + 7 substitutes), a starting-XI spawner for 22 players, and a lightweight team-shape/first-defender-pressure AI prototype.
+- **Teams:** validated 18-player squad data (11 starters + 7 substitutes), a starting-XI spawner for 22 players, five-substitution limit logic, and a lightweight team-shape/first-defender-pressure AI prototype.
 - **Input:** UI-independent virtual joystick state for touch controls.
 
 ## Current milestone status
@@ -24,7 +24,7 @@ This is still a source foundation, not a playable match. No Unity scene, configu
 3. Create a rigged player prefab with a CharacterController, PlayerAgent, Animator and a compatible animation controller. Do not use primitive/capsule fallback characters.
 4. Create a ball prefab with Rigidbody, SphereCollider and BallController.
 5. Create two separate SquadDefinition assets. Each must contain exactly 18 named players, unique shirt numbers, assigned PlayerAttributes, and exactly 11 starters.
-6. Add MatchSquadSpawner to a scene object; assign both squads, the rigged player prefab, and home/away formation anchors.
+6. Add MatchSquadSpawner to a scene object; assign both squads, the rigged player prefab, and home/away formation anchors. Use TrySubstitute(team, outgoingShirtNumber, incomingShirtNumber) for a validated substitution (maximum five per side).
 7. Add one TeamTacticalBrain for each side; assign the same spawner, ball transform, the correct team side and its formation anchor.
 8. Add MatchManager and connect the match flow to the match presentation.
 9. Connect touch UI to VirtualJoystickState and PlayerAgent.SetMoveInput.
