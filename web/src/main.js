@@ -269,44 +269,65 @@ function bumpIntoBlocker(v,blocker){
   if(t<1)requestAnimationFrame(animate);else{v.jammed=true;v.jammedBlocker=blocker.id;v.moving=false;collisionSound();say('COLLISION — '+(blocker.id+1)+' is blocking your way. Clear another car first.')}
  };requestAnimationFrame(animate)
 }
+let exitSequence=0;
 function queueExit(v){
  if(v.moving||v.exiting)return;
- v.moving=true;v.queued=true;
+ v.moving=true;v.exiting=true;v.exitOrder=exitSequence++;v.queued=false;
  moves++;escaped++;$('#moves').textContent=moves;$('#escaped').textContent=escaped;
- $('#left').textContent=vehicles.filter(x=>!x.exiting&&!x.queued).length;
- exitQueue.push(v);
- if(roadTrafficBusy||exitQueue.length>1){hornSound();say('TRAFFIC QUEUE — waiting for the car ahead');}
- processExitQueue();
-}
-function processExitQueue(){
- if(roadTrafficBusy||!exitQueue.length)return;
- const next=exitQueue.shift();roadTrafficBusy=true;next.queued=false;animateExit(next);
+ $('#left').textContent=vehicles.filter(x=>!x.exiting).length;
+ // Free the parking cells immediately. Every selected car gets its own live road-motion
+ // controller; traffic conflicts are handled by yielding, not by a global exit queue.
+ v.cells.forEach(([r,c])=>{if(occupancy[r][c]===v.id)occupancy[r][c]=-1});
+ animateExit(v);
 }
 function animateExit(v){
- if(v.exiting)return;v.moving=true;activeAnimations++;engineStart();
+ activeAnimations++;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
- const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
+ const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;
  const straight=Math.max(0,Math.abs(edge-coord)+ROAD_EXTRA),t0=performance.now();
  const sideStart=new THREE.Vector3(start.x+dx*straight,.03,start.z+dz*straight);
- // A broad quarter-turn carries the car from the exit spur into the perimeter highway.
  const turnRadius=1.9;
  let control,end,tangent;
  if(v.orient==='h'&&dir>0){control=new THREE.Vector3(11.6,.03,sideStart.z);end=new THREE.Vector3(11.6,.03,sideStart.z+turnRadius);tangent=new THREE.Vector3(0,0,1)}
  else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-11.6,.03,sideStart.z);end=new THREE.Vector3(-11.6,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
  else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,11.6);end=new THREE.Vector3(sideStart.x-turnRadius,.03,11.6);tangent=new THREE.Vector3(-1,0,0)}
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
- const cruise=30,turnDuration=.78,straightDuration=Math.max(.48,straight*.075),cruiseDuration=cruise/10,total=straightDuration+turnDuration+cruiseDuration;
- driveSound(dx||dz);v.tail.emissiveIntensity=1.5;let releasedFollowingCar=false;
+ const straightDuration=Math.max(.48,straight*.075),turnDuration=.78,cruise=30,cruiseDuration=cruise/4.2,total=straightDuration+turnDuration+cruiseDuration;
+ driveSound(dx||dz);v.tail.emissiveIntensity=1.5;
+ let paused=false,horned=false,clearFrames=0;
+ const routeAt=elapsed=>{
+  if(elapsed<straightDuration){const t=Math.max(0,Math.min(1,elapsed/straightDuration)),ease=t*t*(3-2*t);return {pos:start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease)),tx:dx,tz:dz}}
+  if(elapsed<straightDuration+turnDuration){const t=Math.max(0,Math.min(1,(elapsed-straightDuration)/turnDuration)),u=1-t,pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t)),deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));return {pos,tx:deriv.x,tz:deriv.z}}
+  const t=Math.max(0,Math.min(1,(elapsed-straightDuration-turnDuration)/cruiseDuration));return {pos:end.clone().add(tangent.clone().multiplyScalar(cruise*t)),tx:tangent.x,tz:tangent.z}
+ };
  const animate=now=>{
-  const elapsed=(now-t0)/1000;let pos,tx,tz;
-  if(!releasedFollowingCar&&elapsed>=straightDuration+turnDuration+1.65){releasedFollowingCar=true;roadTrafficBusy=false;processExitQueue();}
-  if(elapsed<straightDuration){const t=Math.min(1,elapsed/straightDuration),ease=t*t*(3-2*t);pos=start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease));tx=dx;tz=dz}
-  else if(elapsed<straightDuration+turnDuration){const t=Math.min(1,(elapsed-straightDuration)/turnDuration),u=1-t;pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t));const deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));tx=deriv.x;tz=deriv.z}
-  else{const t=Math.min(1,(elapsed-straightDuration-turnDuration)/(cruise/4.2));pos=end.clone().add(tangent.clone().multiplyScalar(cruise*t));tx=tangent.x;tz=tangent.z}
-  v.group.position.copy(pos);v.group.rotation.y=Math.atan2(tx,tz);
-  const speed=Math.hypot(tx,tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
-  if(elapsed<total)requestAnimationFrame(animate);else{
-   scene.remove(v.group);v.exiting=true;v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);$('#left').textContent=vehicles.filter(x=>!x.exiting).length;if(!releasedFollowingCar){roadTrafficBusy=false;processExitQueue()}if(escaped===vehicles.length&&activeAnimations===0&&exitQueue.length===0&&!roadTrafficBusy)winLevel();
+  if(v.exiting!==true)return;
+  const elapsed=(now-t0)/1000,desired=routeAt(elapsed);
+  // A car with an earlier road-entry order has right of way. The following car
+  // brakes before contact, sounds its horn once, waits, then follows with a safe gap.
+  const leaders=vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
+  let blockedBy=null;
+  for(const lead of leaders){
+   const distance=desired.pos.distanceTo(lead.group.position);
+   const sameHeading=(desired.tx*lead.group.position.x+desired.tz*lead.group.position.z); // only a tie-break hint; proximity is the safety rule
+   const gap=(v.len+lead.len)*.42+.72;
+   if(distance<gap){blockedBy=lead;break}
+  }
+  if(blockedBy){
+   paused=true;clearFrames=0;
+   if(!horned){hornSound();horned=true;say('HORN — vehicle yielding, then following behind');}
+  }else{
+   clearFrames++;
+   if(paused&&clearFrames<3){requestAnimationFrame(animate);return}
+   if(paused){paused=false;horned=false;driveSound(dx||dz)}
+   v.group.position.copy(desired.pos);v.group.rotation.y=Math.atan2(desired.tx,desired.tz);
+   const speed=Math.hypot(desired.tx,desired.tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
+  }
+  if(elapsed<total||paused)requestAnimationFrame(animate);
+  else{
+   scene.remove(v.group);v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);
+   $('#left').textContent=vehicles.filter(x=>x.group.parent===scene&&!x.exiting).length;
+   if(escaped===vehicles.length&&activeAnimations===0)winLevel();
   }
  };requestAnimationFrame(animate)
 }
