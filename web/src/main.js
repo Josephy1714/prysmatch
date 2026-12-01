@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const $=s=>document.querySelector(s), root=$('#world'), toast=$('#toast');
 const N=6,CELL=1.9,HALF=N*CELL/2,ROAD_EXTRA=4.8;
-let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,animating=false,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null;
+let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null,ambienceTimer=null,activeAnimations=0;
 const carColors=[0xc7463b,0x2464a5,0xe2a23b,0x247c68,0x7353a4,0xc9d1d2,0x293d50,0xb45b7e,0x93a34c,0xe6e0d4,0x5c7181,0x9c633e];
 const themes=[
  {name:'MIDTOWN',place:'Central Business District',sky:0x78bde8,fog:0x91c9e9,ground:0x4d9a78,lot:0x69757d,road:0x202c3c,curb:0xffd166,build:[0x4d83b5,0xf1a65a,0x9a79c8],glass:0x153d59,leaf:0x26a269,sun:0xffedb5,intensity:3.8,night:false,accent:0x21d4fd},
@@ -150,14 +150,14 @@ function buildEnvironment(themeIndex){
 }
 function cellList(orient,len,lane,start){return Array.from({length:len},(_,i)=>orient==='h'?[lane,start+i]:[start+i,lane])}
 function pathList(car){const {orient,len,lane,start,dir}=car;if(orient==='h')return dir<0?Array.from({length:start},(_,i)=>[lane,i]):Array.from({length:N-start-len},(_,i)=>[lane,start+len+i]);return dir<0?Array.from({length:start},(_,i)=>[i,lane]):Array.from({length:N-start-len},(_,i)=>[start+len+i,lane])}
-function candidateCars(){const out=[];for(const orient of ['h','v'])for(const len of [2,3])for(let lane=0;lane<N;lane++)for(let start=0;start<=N-len;start++)for(const dir of [-1,1])out.push({orient,len,lane,start,dir,cells:cellList(orient,len,lane,start) });return out}
+function candidateCars(){const out=[];for(const orient of ['h','v'])for(const len of [2,3])for(let lane=0;lane<N;lane++)for(let start=0;start<=N-len;start++)for(const dir of [-1,1])out.push({orient,len,lane,start,dir,cells:cellList(orient,len,lane,start)});return out}\nconst ALL_CANDIDATES=candidateCars();
 function generatePuzzle(n){
  const target=Math.min(14,8+Math.floor((n-1)*.22));
  for(let attempt=0;attempt<100;attempt++){
   const occ=Array.from({length:N},()=>Array(N).fill(-1)),cars=[];
   for(let k=0;k<target;k++){
    const choices=[];
-   for(const c of candidateCars()){
+   for(const c of ALL_CANDIDATES){
     if(c.cells.some(([r,col])=>occ[r][col]!==-1))continue;
     const path=pathList(c);if(path.some(([r,col])=>occ[r][col]!==-1))continue;
     let score=0;
@@ -211,13 +211,12 @@ function driveSound(dir){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  pan.pan.value=dir*.22;motor.connect(filter);harm.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(c.destination);motor.start(now);harm.start(now);motor.stop(now+2.55);harm.stop(now+2.55);
  const roll=c.createBufferSource();roll.buffer=noiseBuffer(c,2.1);const rf=c.createBiquadFilter(),rg=c.createGain();rf.type='bandpass';rf.frequency.value=720;rf.Q.value=.45;rg.gain.setValueAtTime(.0001,now);rg.gain.linearRampToValueAtTime(.009,now+.5);rg.gain.exponentialRampToValueAtTime(.0001,now+2.1);roll.connect(rf);rf.connect(rg);rg.connect(pan);roll.start(now)}
 function blockedSound(){if(!sfxOn)return;const c=audio(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(155,c.currentTime);o.frequency.exponentialRampToValueAtTime(95,c.currentTime+.16);g.gain.setValueAtTime(.04,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.2);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.22)}
-function stopMusic(showNotice=false){musicOn=false;$('#musicToggle').textContent='SCORE PENDING';if(showNotice)say('Original soundtrack is not included yet — audio credits are required')}
+function stopAmbience(){if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null}if(ambienceNode){try{ambienceNode.disconnect()}catch{}ambienceNode=null}}\nfunction startAmbience(themeIndex){stopAmbience();if(!sfxOn)return;const c=audio(),master=c.createGain();master.gain.value=.17;master.connect(c.destination);ambienceNode=master;const noise=c.createBufferSource();noise.buffer=noiseBuffer(c,2);noise.loop=true;const filter=c.createBiquadFilter(),gain=c.createGain();filter.type='lowpass';gain.gain.value=themeIndex===1?.28:themeIndex===5?.22:themeIndex===2?.1:themeIndex===4?.06:.035;filter.frequency.value=themeIndex===1?460:themeIndex===5?1050:themeIndex===2?260:themeIndex===4?800:550;noise.connect(filter);filter.connect(gain);gain.connect(master);noise.start();if(themeIndex===2||themeIndex===4){const hum=c.createOscillator(),hg=c.createGain();hum.type='sawtooth';hum.frequency.value=themeIndex===2?48:72;hg.gain.value=.018;hum.connect(hg);hg.connect(master);hum.start()}const chirp=()=>{if(!ambienceNode||!sfxOn)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime,base=themeIndex===1?1500:themeIndex===3?1250:1750;o.type='sine';o.frequency.setValueAtTime(base+Math.random()*500,t);o.frequency.exponentialRampToValueAtTime(base*.72,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(themeIndex===1?.018:.012,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+.23)};if([0,1,3].includes(themeIndex)){chirp();ambienceTimer=setInterval(()=>{chirp();if(themeIndex===1&&Math.random()>.45)setTimeout(chirp,260)},themeIndex===1?1450:2200)}}\nfunction stopMusic(showNotice=false){musicOn=false;$('#musicToggle').textContent='SCORE PENDING';if(showNotice)say('Original soundtrack is not included yet — audio credits are required')}
 function collisionSound(){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  const hit=c.createBufferSource();hit.buffer=noiseBuffer(c,.22);const low=c.createBiquadFilter(),hg=c.createGain();low.type='lowpass';low.frequency.setValueAtTime(180,now);low.frequency.exponentialRampToValueAtTime(65,now+.18);hg.gain.setValueAtTime(.0001,now);hg.gain.linearRampToValueAtTime(.12,now+.012);hg.gain.exponentialRampToValueAtTime(.0001,now+.2);hit.connect(low);low.connect(hg);hg.connect(c.destination);hit.start(now);
  const thump=c.createOscillator(),tg=c.createGain();thump.type='sine';thump.frequency.setValueAtTime(78,now);thump.frequency.exponentialRampToValueAtTime(38,now+.16);tg.gain.setValueAtTime(.09,now);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(c.destination);thump.start(now);thump.stop(now+.2)}
 function firstBlocker(v){for(const [r,c] of pathList(v)){const id=occupancy[r][c];if(id!==-1&&id!==v.id)return vehicles.find(x=>x.id===id)}return null}
-function bumpIntoBlocker(v,blocker){
- if(animating||v.jammed)return;animating=true;moves++;$('#moves').textContent=moves;engineStart();
+function bumpIntoBlocker(v,blocker){\n if(v.moving||v.jammed)return;v.moving=true;moves++;$('#moves').textContent=moves;engineStart();
  const ownFront=v.orient==='h'?v.start+(v.dir>0?v.len-1:0):v.start+(v.dir>0?v.len-1:0);
  const blockerCell=v.orient==='h'?blocker.cells.find(([r,c])=>r===v.lane&&((c-v.start)*v.dir>0)):blocker.cells.find(([r,c])=>c===v.lane&&((r-v.start)*v.dir>0));
  if(!blockerCell){animating=false;return}
@@ -229,11 +228,10 @@ function bumpIntoBlocker(v,blocker){
  const animate=now=>{const t=Math.min(1,(now-t0)/(duration*1000)),ease=t*t*(3-2*t);
   v.group.position.x=from.x+dx*travel*ease;v.group.position.z=from.z+dz*travel*ease;
   v.wheels.forEach(w=>w.rotation.x-=((dx||dz)*.08));
-  if(t<1)requestAnimationFrame(animate);else{v.jammed=true;v.jammedBlocker=blocker.id;animating=false;collisionSound();say('COLLISION — '+(blocker.id+1)+' is blocking your way. Clear another car first.')}
+  if(t<1)requestAnimationFrame(animate);else{v.jammed=true;v.jammedBlocker=blocker.id;v.moving=false;collisionSound();say('COLLISION — '+(blocker.id+1)+' is blocking your way. Clear another car first.')}
  };requestAnimationFrame(animate)
 }
-function exitCar(v){
- if(animating)return;animating=true;moves++;$('#moves').textContent=moves;engineStart();
+function exitCar(v){\n if(v.moving||v.exiting)return;v.moving=true;activeAnimations++;moves++;$('#moves').textContent=moves;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
  const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;
  const straight=Math.max(0,Math.abs(edge-coord)+ROAD_EXTRA),t0=performance.now();
@@ -245,8 +243,8 @@ function exitCar(v){
  else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-11.6,.03,sideStart.z);end=new THREE.Vector3(-11.6,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
  else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,11.6);end=new THREE.Vector3(sideStart.x-turnRadius,.03,11.6);tangent=new THREE.Vector3(-1,0,0)}
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
- const cruise=27,turnDuration=1.05,straightDuration=Math.max(.9,straight*.13),cruiseDuration=cruise/5.2,total=straightDuration+turnDuration+cruiseDuration;
- setTimeout(()=>driveSound(dx||dz),260);v.tail.emissiveIntensity=1.5;
+ const cruise=30,turnDuration=.78,straightDuration=Math.max(.48,straight*.075),cruiseDuration=cruise/10,total=straightDuration+turnDuration+cruiseDuration;
+ driveSound(dx||dz);v.tail.emissiveIntensity=1.5;escaped++;$('#escaped').textContent=escaped;$('#left').textContent=vehicles.filter(x=>!x.exiting&&!x.moving).length;
  const animate=now=>{
   const elapsed=(now-t0)/1000;let pos,tx,tz;
   if(elapsed<straightDuration){const t=Math.min(1,elapsed/straightDuration),ease=t*t*(3-2*t);pos=start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease));tx=dx;tz=dz}
@@ -254,10 +252,7 @@ function exitCar(v){
   else{const t=Math.min(1,(elapsed-straightDuration-turnDuration)/(cruise/4.2));pos=end.clone().add(tangent.clone().multiplyScalar(cruise*t));tx=tangent.x;tz=tangent.z}
   v.group.position.copy(pos);v.group.rotation.y=Math.atan2(tx,tz);
   const speed=Math.hypot(tx,tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
-  if(elapsed<total)requestAnimationFrame(animate);else{
-   scene.remove(v.group);v.exiting=true;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
-   escaped++;$('#left').textContent=vehicles.filter(x=>!x.exiting).length;$('#escaped').textContent=escaped;animating=false;
-   if(escaped===vehicles.length)winLevel();
+  if(elapsed<total)requestAnimationFrame(animate);else{\n   scene.remove(v.group);v.exiting=true;v.moving=false;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);activeAnimations=Math.max(0,activeAnimations-1);$('#left').textContent=vehicles.filter(x=>!x.exiting).length;if(escaped===vehicles.length&&activeAnimations===0)winLevel();
   }
  };requestAnimationFrame(animate)
 }
@@ -267,19 +262,18 @@ function winLevel(){
  localStorage.gridlockProgress=Math.max(+localStorage.gridlockProgress||1,level+1);
 }
 function load(n){
- level=n;moves=0;escaped=0;animating=false;$('#win').classList.add('hide');$('#home').classList.add('hide');
- const themeIndex=Math.floor((n-1)/5)%themes.length;buildEnvironment(themeIndex);spawnLevel(n);stopMusic();
+ level=n;moves=0;escaped=0;activeAnimations=0;$('#win').classList.add('hide');$('#home').classList.add('hide');const themeIndex=Math.floor((n-1)/5)%themes.length;buildEnvironment(themeIndex);spawnLevel(n);stopMusic();startAmbience(themeIndex);
 }
 function resize(){
  const aspect=innerWidth/innerHeight,base=N*CELL+1.45,viewW=base*Math.max(1,aspect),viewH=viewW/aspect;
  camera.left=-viewW/2;camera.right=viewW/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
 }
 function pick(e){
  const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(mouse,camera);
- const hits=raycaster.intersectObjects(scene.children,true);let id=null;
+ const hits=raycaster.intersectObjects(vehicles.filter(v=>!v.exiting).map(v=>v.group),true);let id=null;
  for(const hit of hits){let o=hit.object;while(o&&o.userData.vehicle===undefined)o=o.parent;if(o&&o.userData.vehicle!==undefined){id=o.userData.vehicle;break}}
- if(id===null||animating)return;const v=vehicles.find(x=>x.id===id);if(!v||v.exiting)return;
+ if(id===null)return;const v=vehicles.find(x=>x.id===id);if(!v||v.exiting||v.moving)return;
  const blocker=firstBlocker(v);
  if(blocker){if(v.jammed){blockedSound();say('STILL BLOCKED — remove vehicle '+(blocker.id+1)+' first');return}bumpIntoBlocker(v,blocker);return}
  exitCar(v);
@@ -294,7 +288,7 @@ $('#play').onclick=()=>load(Math.min(30,+localStorage.gridlockProgress||1));
 $('#next').onclick=()=>load(level===30?1:level+1);
 $('#levelsBtn').onclick=makeLevelPicker;
 $('#closeLevels').onclick=()=>$('#levels').classList.add('hide');
-$('#sound').onclick=()=>{sfxOn=!sfxOn;$('#sound').textContent=sfxOn?'SFX ON':'SFX OFF';if(sfxOn)audio()};
+$('#sound').onclick=()=>{sfxOn=!sfxOn;$('#sound').textContent=sfxOn?'SFX ON':'SFX OFF';if(sfxOn){audio();startAmbience(Math.floor((level-1)/5)%themes.length)}else stopAmbience()};
 $('#musicToggle').onclick=()=>stopMusic(true);
 $('#homeBtn').onclick=()=>{$('#home').classList.remove('hide')};
 $('#restart').onclick=()=>load(level);
@@ -302,7 +296,7 @@ $('#how').onclick=()=>$('#howModal').classList.remove('hide');
 $('#closeHow').onclick=()=>$('#howModal').classList.add('hide');
 $('#closeWin').onclick=()=>$('#win').classList.add('hide');
 addEventListener('resize',resize);
-scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,36,2.5);camera.lookAt(0,0,0);
-renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
+renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
-buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick);$('#home').classList.remove('hide');loop();
+buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');loop();
