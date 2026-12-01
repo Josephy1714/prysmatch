@@ -2,6 +2,7 @@ using UnityEngine;
 using Prysmatch.Core;
 using Prysmatch.Formation;
 using Prysmatch.Players;
+using Prysmatch.Ball;
 
 namespace Prysmatch.Teams
 {
@@ -16,15 +17,22 @@ namespace Prysmatch.Teams
         [SerializeField, Min(0.05f)] private float decisionInterval = 0.18f;
         [SerializeField, Min(1f)] private float pressureRange = 28f;
         [SerializeField, Min(0.1f)] private float arrivalDistance = 1.1f;
+        [SerializeField] private BallGameplayController ballGameplay;
+        [SerializeField] private Transform attackingGoal;
+        [SerializeField, Min(0.2f)] private float possessionDecisionInterval = 1.1f;
+        private float nextBallDecisionTime;
 
         private float nextDecisionTime;
 
-        public void ConfigureRuntime(TeamSide side, MatchSquadSpawner spawner, Transform anchor, Transform matchBall)
+        public void ConfigureRuntime(TeamSide side, MatchSquadSpawner spawner, Transform anchor,
+            Transform matchBall, BallGameplayController gameplay, Transform goalTarget)
         {
             team = side;
             squadSpawner = spawner;
             formationAnchor = anchor;
             ball = matchBall;
+            ballGameplay = gameplay;
+            attackingGoal = goalTarget;
         }
         private PlayerAgent pressingPlayer;
 
@@ -44,6 +52,7 @@ namespace Prysmatch.Teams
             Vector3 ballInTeamSpace = teamDirection * ballInAnchor;
 
             FindPressingPlayer(players);
+            UpdatePossessionDecision();
             bool ballAdvanced = ballInTeamSpace.z > 0f;
 
             foreach (PlayerAgent player in players)
@@ -77,6 +86,31 @@ namespace Prysmatch.Teams
 
                 MovePlayerToward(player, targetWorld, arrivalDistance);
             }
+        }
+
+        private void UpdatePossessionDecision()
+        {
+            if (ballGameplay == null || attackingGoal == null ||
+                ballGameplay.CurrentOwner == null || ballGameplay.CurrentOwner.Team != team ||
+                Time.time < nextBallDecisionTime) return;
+
+            nextBallDecisionTime = Time.time + possessionDecisionInterval;
+            PlayerAgent owner = ballGameplay.CurrentOwner;
+            float distanceToGoal = Vector3.Distance(owner.transform.position, attackingGoal.position);
+            float shootingRating = owner.Attributes != null ? owner.Attributes.shooting / 99f : 0.6f;
+            float roll = Random.value;
+
+            if (distanceToGoal < 23f && roll < Mathf.Lerp(0.32f, 0.78f, shootingRating))
+            {
+                if (ballGameplay.TryShoot()) return;
+            }
+
+            if (distanceToGoal > 14f && roll > 0.30f && ballGameplay.TryPass()) return;
+
+            Vector3 goalDirection = attackingGoal.position - owner.transform.position;
+            goalDirection.y = 0f;
+            if (goalDirection.sqrMagnitude > 0.01f)
+                owner.SetMoveInput(new Vector2(goalDirection.normalized.x, goalDirection.normalized.z), true);
         }
 
         private void MovePlayerToward(PlayerAgent player, Vector3 targetWorld, float stopDistance)
