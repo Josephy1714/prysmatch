@@ -18,6 +18,7 @@ namespace Prysmatch.Players
         private Vector2 moveInput;
         private bool sprintHeld;
         private Transform ballControlAnchor;
+        private ProceduralPlayerMotion proceduralMotion;
 
         public TeamSide Team { get; private set; }
         public int ShirtNumber { get; private set; }
@@ -37,6 +38,7 @@ namespace Prysmatch.Players
             // Existing artist-authored models are preserved and never overwritten.
             if (GetComponentInChildren<Renderer>() == null)
                 gameObject.AddComponent<ProceduralPlayerAppearance>();
+            proceduralMotion = GetComponentInChildren<ProceduralPlayerMotion>();
             if (ballControlAnchor == null)
             {
                 GameObject anchor = new GameObject("BallControlAnchor");
@@ -116,6 +118,10 @@ namespace Prysmatch.Players
                 animator.SetBool("Grounded", controller.isGrounded);
                 animator.SetBool("Sprinting", sprintHeld && moveInput.sqrMagnitude > 0.1f);
             }
+
+            if (proceduralMotion != null)
+                proceduralMotion.SetMotion(planarVelocity.magnitude / Mathf.Max(0.1f, speed),
+                    controller.isGrounded, sprintHeld && moveInput.sqrMagnitude > 0.1f);
         }
     }
 }
