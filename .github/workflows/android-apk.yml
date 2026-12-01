@@ -1,0 +1,52 @@
+name: PRYSMATCH Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - development/unity-foundation
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.58f1
+          targetPlatform: Android
+          buildMethod: Prysmatch.Editor.PRYSMATCHProjectSetup.BuildAndroid
+          allowDirtyBuild: true
+
+      - name: Verify APK output
+        shell: bash
+        run: |
+          test -s Build/PRYSMATCH.apk
+          file Build/PRYSMATCH.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRYSMATCH-Android-APK
+          path: Build/PRYSMATCH.apk
+          if-no-files-found: error
+          retention-days: 14
