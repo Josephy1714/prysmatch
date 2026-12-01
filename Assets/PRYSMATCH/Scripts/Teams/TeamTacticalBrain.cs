@@ -97,6 +97,8 @@ namespace Prysmatch.Teams
 
             nextBallDecisionTime = Time.time + possessionDecisionInterval;
             PlayerAgent owner = ballGameplay.CurrentOwner;
+            if (owner.IsUserControlled) return;
+
             if (owner.Role == PlayerRole.Goalkeeper)
             {
                 if (ballGameplay.TryLoftedPass()) return;
