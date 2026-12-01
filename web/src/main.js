@@ -55,7 +55,7 @@ function makeCar(color,id,length){
  g.traverse(o=>{if(o.isMesh)o.userData.vehicle=id});
  return {group:g,wheels,tail};
 }
-function clearScene(){while(scene.children.length){const o=scene.children.pop();if(o.geometry)o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material)o.material.dispose()}}
+function clearScene(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material)o.material.dispose()});scene.clear()}
 function building(x,z,w,d,h,color,theme,style=0){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const body=std(color,.78,.08);rounded(g,w,h,d,body,0,h/2,0,.14);
@@ -187,7 +187,7 @@ function exitCar(v){
  const animate=now=>{
   const t=Math.min(1,(now-t0)/(duration*1000));
   // Constant heading and a straight, acceleration-weighted translation.
-  const ease=t<.28?(.5*(t/.28)**2*.28):(.5*.28+(t-.28)*(.5/.72));
+  const ease=t*t*(3-2*t);
   const moved=travel*ease;
   v.group.position.x=start.x+dx*moved;v.group.position.z=start.z+dz*moved;
   const wheelSpeed=dx||dz;v.wheels.forEach(w=>w.rotation.x-=wheelSpeed*.22);
