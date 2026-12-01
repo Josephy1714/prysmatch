@@ -23,6 +23,12 @@ namespace Prysmatch.Teams
         public string TeamName => teamName;
         public SquadPlayer[] Players => players;
 
+        public void ConfigureGenerated(string generatedTeamName, SquadPlayer[] generatedPlayers)
+        {
+            teamName = string.IsNullOrWhiteSpace(generatedTeamName) ? "Generated Club" : generatedTeamName;
+            players = generatedPlayers ?? Array.Empty<SquadPlayer>();
+        }
+
         public bool Validate(out string error)
         {
             if (players == null || players.Length != 18)
