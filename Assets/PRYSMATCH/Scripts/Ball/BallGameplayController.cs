@@ -105,13 +105,14 @@ namespace Prysmatch.Ball
         private void TryClaimLooseBall()
         {
             PlayerAgent nearest = null;
-            float nearestSqrDistance = controlRadius * controlRadius;
+            float nearestSqrDistance = float.MaxValue;
 
             foreach (PlayerAgent player in squads.SpawnedPlayers)
             {
                 if (player == null) continue;
                 float distance = (player.BallControlAnchor.position - ball.transform.position).sqrMagnitude;
-                if (distance < nearestSqrDistance)
+                float playerControlRadius = player.Role == PlayerRole.Goalkeeper ? controlRadius * 1.45f : controlRadius;
+                if (distance < playerControlRadius * playerControlRadius && distance < nearestSqrDistance)
                 {
                     nearestSqrDistance = distance;
                     nearest = player;
