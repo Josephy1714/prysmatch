@@ -266,20 +266,11 @@ function collisionSound(){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  const thump=c.createOscillator(),tg=c.createGain();thump.type='sine';thump.frequency.setValueAtTime(78,now);thump.frequency.exponentialRampToValueAtTime(38,now+.16);tg.gain.setValueAtTime(.09,now);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(c.destination);thump.start(now);thump.stop(now+.2)}
 function firstBlocker(v){for(const [r,c] of pathList(v)){const id=occupancy[r][c];if(id!==-1&&id!==v.id)return vehicles.find(x=>x.id===id)}return null}
 function bumpIntoBlocker(v,blocker){
- if(v.moving||v.jammed)return;v.moving=true;moves++;$('#moves').textContent=moves;hornSound();engineStart();
- const ownFront=v.orient==='h'?v.start+(v.dir>0?v.len-1:0):v.start+(v.dir>0?v.len-1:0);
- const blockerCell=v.orient==='h'?blocker.cells.find(([r,c])=>r===v.lane&&((c-v.start)*v.dir>0)):blocker.cells.find(([r,c])=>c===v.lane&&((r-v.start)*v.dir>0));
- if(!blockerCell){v.moving=false;return}
- const blockerIndex=v.orient==='h'?blockerCell[1]:blockerCell[0];
- const gap=Math.abs(blockerIndex-ownFront);
- const travel=Math.max(.28,(gap-.72)*CELL);
- const dx=v.orient==='h'?v.dir:0,dz=v.orient==='v'?v.dir:0;
- const from=v.group.position.clone(),duration=.72;let t0=performance.now();
- const animate=now=>{if(gamePaused){t0=now;requestAnimationFrame(animate);return}const t=Math.min(1,(now-t0)/(duration*1000)),ease=t*t*(3-2*t);
-  v.group.position.x=from.x+dx*travel*ease;v.group.position.z=from.z+dz*travel*ease;
-  v.wheels.forEach(w=>w.rotation.x-=((dx||dz)*.08));
-  if(t<1)requestAnimationFrame(animate);else{v.jammed=true;v.jammedBlocker=blocker.id;v.moving=false;collisionSound();say('COLLISION — '+(blocker.id+1)+' is blocking your way. Clear another car first.')}
- };requestAnimationFrame(animate)
+ // Reject blocked moves before animation. The vehicle stays exactly in its
+ // original grid cell; invalid moves must never cause visual car clipping.
+ if(v.moving||v.exiting)return;
+ hornSound();blockedSound();vibrate(24);
+ say('NO PATH — vehicle '+(blocker.id+1)+' is blocking this lane. Move it first.');
 }
 let exitSequence=0;
 function queueExit(v){
