@@ -6,14 +6,14 @@ This folder contains the first C# foundation for PRYSMATCH.
 
 - **Core:** team identity and match phase/clock flow, including halftime and full-time.
 - **Players:** data-driven player attributes, role identity, formation-slot tracking, and a CharacterController locomotion prototype with acceleration, turning, sprint and jump.
-- **Ball:** Rigidbody-based football prototype with kick impulse, lift and spin.
+- **Ball:** Rigidbody football with controllable possession, release, ground passing, lofted passing and shooting toward assigned goal targets.
 - **Formation:** initial 4-3-3 local pitch positions.
 - **Teams:** validated 18-player squad data (11 starters + 7 substitutes), a starting-XI spawner for 22 players, five-substitution limit logic, and a lightweight team-shape/first-defender-pressure AI prototype.
 - **Input:** UI-independent virtual joystick state for touch controls.
 
 ## Current milestone status
 
-The code now has a data path for two 18-player squads and can spawn 22 starting players **when** valid squad assets, a rigged player prefab and formation anchors are assigned in a Unity scene. The tactical brain can move AI-controlled field players toward their shape targets and send the nearest outfield player to pressure the ball.
+The code now has a data path for two 18-player squads and can spawn 22 starting players **when** valid squad assets, a rigged player prefab and formation anchors are assigned in a Unity scene. The tactical brain can move AI-controlled field players toward their shape targets and send the nearest outfield player to pressure the ball. BallGameplayController can claim a loose ball, attach it to a player's ball-control anchor, choose a teammate for a basic pass, play a lofted pass, or shoot toward an assigned goal target.
 
 This is still a source foundation, not a playable match. No Unity scene, configured squad assets, finished 3D player models, animation controller, touch HUD, full football decision AI, match rules integration, or Android APK has been produced. The C# has not yet been compiled or tested in Unity.
 
@@ -26,9 +26,10 @@ This is still a source foundation, not a playable match. No Unity scene, configu
 5. Create two separate SquadDefinition assets. Each must contain exactly 18 named players, unique shirt numbers, assigned PlayerAttributes, and exactly 11 starters.
 6. Add MatchSquadSpawner to a scene object; assign both squads, the rigged player prefab, and home/away formation anchors. Use TrySubstitute(team, outgoingShirtNumber, incomingShirtNumber) for a validated substitution (maximum five per side).
 7. Add one TeamTacticalBrain for each side; assign the same spawner, ball transform, the correct team side and its formation anchor.
-8. Add MatchManager and connect the match flow to the match presentation.
-9. Connect touch UI to VirtualJoystickState and PlayerAgent.SetMoveInput.
-10. Compile and validate the scene in Unity Editor, then profile and test on Android before calling this milestone playable.
+8. Add BallGameplayController; assign the ball, MatchSquadSpawner and both goal target transforms. Connect TryPass, TryLoftedPass and TryShoot to the future touch HUD.
+9. Add MatchManager and connect the match flow to the match presentation.
+10. Connect touch UI to VirtualJoystickState, PlayerAgent.SetMoveInput, and BallGameplayController actions.
+11. Compile and validate the scene in Unity Editor, then profile and test on Android before calling this milestone playable.
 
 ## Asset and quality requirements
 
