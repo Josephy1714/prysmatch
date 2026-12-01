@@ -29,6 +29,12 @@ namespace Prysmatch.Teams
 
         public IReadOnlyList<PlayerAgent> SpawnedPlayers => spawnedPlayers;
 
+        public void GenerateProceduralSquads(int seed)
+        {
+            homeSquad = ProceduralSquadFactory.Create("Nairobi Comets", seed);
+            awaySquad = ProceduralSquadFactory.Create("Coastal United", unchecked(seed ^ 0x5A17C3));
+        }
+
         public void ConfigureRuntime(SquadDefinition home, SquadDefinition away, PlayerAgent prefab,
             Transform homeFormationAnchor, Transform awayFormationAnchor)
         {
