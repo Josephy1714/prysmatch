@@ -84,7 +84,8 @@ namespace Prysmatch.Teams
             foreach (SquadPlayer player in squad.Players)
             {
                 if (!player.isStarter) continue;
-                Vector3 localPosition = Formation433.Positions[formationIndex++];
+                int slot = formationIndex++;
+                Vector3 localPosition = Formation433.Positions[slot];
                 localPosition = direction * localPosition;
                 Vector3 worldPosition = anchor.TransformPoint(localPosition);
 
@@ -92,6 +93,7 @@ namespace Prysmatch.Teams
                     anchor.rotation * direction, anchor);
                 instance.Initialise(side, player.shirtNumber, false, player.attributes);
                 instance.SetSquadIdentity(player.displayName, player.role);
+                instance.SetFormationSlot(slot);
                 instance.gameObject.name = $"{squad.TeamName}_{player.shirtNumber:00}_{player.displayName}";
                 spawnedPlayers.Add(instance);
             }
