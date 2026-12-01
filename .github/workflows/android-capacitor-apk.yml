@@ -36,6 +36,20 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Force landscape orientation
+        working-directory: web
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = 'android:name=".MainActivity"'
+          if marker not in s:
+              raise SystemExit("MainActivity declaration not found; refusing to build with uncertain orientation")
+          s = s.replace(marker, marker + ' android:screenOrientation="landscape"', 1)
+          p.write_text(s)
+          print("PRYSMATCH MainActivity locked to landscape")
+          PY
       - name: Build debug APK
         working-directory: web/android
         run: |
