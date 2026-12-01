@@ -294,7 +294,7 @@ function animateExit(v){
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
  const straightDuration=Math.max(.48,straight*.075),turnDuration=.78,cruise=30,cruiseDuration=cruise/4.2,total=straightDuration+turnDuration+cruiseDuration;
  driveSound(dx||dz);v.tail.emissiveIntensity=1.5;
- let paused=false,horned=false,clearFrames=0;
+ let paused=false,horned=false,clearFrames=0,pausedAt=null,pausedMs=0;
  const routeAt=elapsed=>{
   if(elapsed<straightDuration){const t=Math.max(0,Math.min(1,elapsed/straightDuration)),ease=t*t*(3-2*t);return {pos:start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease)),tx:dx,tz:dz}}
   if(elapsed<straightDuration+turnDuration){const t=Math.max(0,Math.min(1,(elapsed-straightDuration)/turnDuration)),u=1-t,pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t)),deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));return {pos,tx:deriv.x,tz:deriv.z}}
@@ -302,7 +302,7 @@ function animateExit(v){
  };
  const animate=now=>{
   if(v.exiting!==true)return;
-  const elapsed=(now-t0)/1000,desired=routeAt(elapsed);
+  let elapsed=(now-t0-pausedMs)/1000;let desired=routeAt(elapsed);
   // A car with an earlier road-entry order has right of way. The following car
   // brakes before contact, sounds its horn once, waits, then follows with a safe gap.
   const leaders=vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
@@ -314,9 +314,10 @@ function animateExit(v){
    if(distance<gap){blockedBy=lead;break}
   }
   if(blockedBy){
-   paused=true;clearFrames=0;
+   if(pausedAt===null)pausedAt=now;paused=true;clearFrames=0;
    if(!horned){hornSound();horned=true;say('HORN — vehicle yielding, then following behind');}
   }else{
+   if(pausedAt!==null){pausedMs+=now-pausedAt;pausedAt=null;elapsed=(now-t0-pausedMs)/1000;desired=routeAt(elapsed)}
    clearFrames++;
    if(paused&&clearFrames<3){requestAnimationFrame(animate);return}
    if(paused){paused=false;horned=false;driveSound(dx||dz)}
@@ -326,7 +327,7 @@ function animateExit(v){
   if(elapsed<total||paused)requestAnimationFrame(animate);
   else{
    scene.remove(v.group);v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);
-   $('#left').textContent=vehicles.filter(x=>x.group.parent===scene&&!x.exiting).length;
+   $('#left').textContent=vehicles.filter(x=>!x.exiting).length;
    if(escaped===vehicles.length&&activeAnimations===0)winLevel();
   }
  };requestAnimationFrame(animate)
