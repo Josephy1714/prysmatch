@@ -55,18 +55,7 @@ namespace Prysmatch.Players
             IsUserControlled = userControlled;
             if (playerData != null) attributes = playerData;
             gameObject.name = $"{team}_Player_{shirtNumber:00}";
-            ProceduralPlayerAppearance generated = GetComponent<ProceduralPlayerAppearance>();
-            if (generated != null)
-            {
-                int seed = (int)team * 100000 + shirtNumber * 7919;
-                string identity = DisplayName ?? gameObject.name;
-                for (int i = 0; i < identity.Length; i++) seed = unchecked(seed * 31 + identity[i]);
-                Color primary = team == TeamSide.Home
-                    ? new Color(0.06f, 0.16f, 0.78f)
-                    : new Color(0.78f, 0.07f, 0.09f);
-                Color secondary = team == TeamSide.Home ? Color.white : new Color(0.96f, 0.82f, 0.12f);
-                generated.ConfigureIdentity(identity, seed, primary, secondary);
-            }
+            ConfigureGeneratedAppearance();
         }
 
         public void SetFormationSlot(int slot)
@@ -78,6 +67,21 @@ namespace Prysmatch.Players
         {
             DisplayName = string.IsNullOrWhiteSpace(displayName) ? gameObject.name : displayName;
             Role = role;
+            ConfigureGeneratedAppearance();
+        }
+
+        private void ConfigureGeneratedAppearance()
+        {
+            ProceduralPlayerAppearance generated = GetComponent<ProceduralPlayerAppearance>();
+            if (generated == null) return;
+            int seed = (int)Team * 100000 + ShirtNumber * 7919;
+            string identity = string.IsNullOrWhiteSpace(DisplayName) ? gameObject.name : DisplayName;
+            for (int i = 0; i < identity.Length; i++) seed = unchecked(seed * 31 + identity[i]);
+            Color primary = Team == TeamSide.Home
+                ? new Color(0.06f, 0.16f, 0.78f)
+                : new Color(0.78f, 0.07f, 0.09f);
+            Color secondary = Team == TeamSide.Home ? Color.white : new Color(0.96f, 0.82f, 0.12f);
+            generated.ConfigureIdentity(identity, seed, primary, secondary);
         }
 
         public void SetUserControlled(bool controlled) { IsUserControlled = controlled; }
