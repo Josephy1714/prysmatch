@@ -1,10 +1,11 @@
 import './style.css';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $=s=>document.querySelector(s), root=$('#world'), toast=$('#toast');
 const N=6,CELL=1.9,HALF=N*CELL/2,ROAD_EXTRA=4.8;
-let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null,ambienceTimer=null,activeAnimations=0,exitQueue=[],roadTrafficBusy=false,gamePaused=false,hapticsOn=true,ambienceVolume=.55,quality='high',settingsReturnToPause=false,restartFromPause=false;
+let scene,camera,renderer,clock,raycaster,mouse,environmentTarget=null,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null,ambienceTimer=null,activeAnimations=0,exitQueue=[],roadTrafficBusy=false,gamePaused=false,hapticsOn=true,ambienceVolume=.55,quality='high',settingsReturnToPause=false,restartFromPause=false;
 const savedSettings=(()=>{try{return JSON.parse(localStorage.gridlockSettings||'{}')}catch{return {}}})();
 sfxOn=savedSettings.sfxOn!==false;hapticsOn=savedSettings.hapticsOn!==false;ambienceVolume=Number.isFinite(savedSettings.ambienceVolume)?savedSettings.ambienceVolume:.55;quality=['low','medium','high'].includes(savedSettings.quality)?savedSettings.quality:'high';
 function saveSettings(){localStorage.gridlockSettings=JSON.stringify({sfxOn,hapticsOn,ambienceVolume,quality})}
@@ -28,9 +29,9 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.2,metalness:.82,clearcoat:1,clearcoatRoughness:.1});
- const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.16,metalness:.38,clearcoat:1,transparent:true,opacity:.94});
- const chrome=new THREE.MeshPhysicalMaterial({color:0xb7c4c8,roughness:.16,metalness:1,clearcoat:1}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.145,metalness:1,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:2.35});
+ const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.12,metalness:.55,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.94});
+ const chrome=new THREE.MeshPhysicalMaterial({color:0xdce8ee,roughness:.105,metalness:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:2.8}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
  const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
  const depth=length*CELL*.72,width=1.26,bodyY=.48;
  rounded(g,width,bodyY,depth,paint,0,.5,0,.17);
@@ -421,6 +422,8 @@ $('#closeWin').onclick=()=>$('#win').classList.add('hide');
 addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#home').classList.contains('hide')&&!gamePaused)openPause()});
 scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
 renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
+  // A real studio reflection environment is essential: metalness without an environment has almost nothing to reflect.
+  const pmrem=new THREE.PMREMGenerator(renderer);environmentTarget=pmrem.fromScene(new RoomEnvironment(),0.04);scene.environment=environmentTarget.texture;pmrem.dispose();
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
 buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');setQuality(quality);refreshSoundUI();updateMenuStats();loop();
 setTimeout(()=>$('#splash')?.classList.add('splash-out'),2000);setTimeout(()=>$('#splash')?.remove(),2500);
