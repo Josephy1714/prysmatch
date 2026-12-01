@@ -79,7 +79,7 @@ function tree(x,z,theme,variant=0){
  crown.position.set(x,1.85,z);crown.scale.set(variant===1?.9:1.1,variant===1?1.25:1.05,variant===1?.9:1.05);crown.castShadow=true;scene.add(crown);
 }
 function buildEnvironment(themeIndex){
- clearScene();const t=themes[themeIndex];scene.background=new THREE.Color(t.sky);scene.fog=new THREE.Fog(t.fog,30,75);
+ clearScene();const t=themes[themeIndex];document.documentElement.style.setProperty('--district-accent','#'+t.accent.toString(16).padStart(6,'0'));scene.background=new THREE.Color(t.sky);scene.fog=new THREE.Fog(t.fog,30,75);
  scene.add(new THREE.HemisphereLight(t.night?0x8098c0:0xe9f5ff,t.ground,t.night?.8:1.75));
  const sun=new THREE.DirectionalLight(t.sun,t.intensity);sun.position.set(-13,28,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.bias=-.0003;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),std(t.ground,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;ground.receiveShadow=true;scene.add(ground);
@@ -271,7 +271,7 @@ function bumpIntoBlocker(v,blocker){
 function exitCar(v){
  if(v.moving||v.exiting)return;v.moving=true;activeAnimations++;moves++;$('#moves').textContent=moves;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
- const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;
+ const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
  const straight=Math.max(0,Math.abs(edge-coord)+ROAD_EXTRA),t0=performance.now();
  const sideStart=new THREE.Vector3(start.x+dx*straight,.03,start.z+dz*straight);
  // A broad quarter-turn carries the car from the exit spur into the perimeter highway.
