@@ -23,14 +23,24 @@ namespace Prysmatch.Teams
 
         [Header("Formation")]
         private readonly List<PlayerAgent> spawnedPlayers = new List<PlayerAgent>(22);
+        private readonly HashSet<int> usedHomeSubstitutes = new HashSet<int>();
+        private readonly HashSet<int> usedAwaySubstitutes = new HashSet<int>();
+        private readonly HashSet<int> replacedHomeStarters = new HashSet<int>();
+        private readonly HashSet<int> replacedAwayStarters = new HashSet<int>();
 
         public IReadOnlyList<PlayerAgent> SpawnedPlayers => spawnedPlayers;
+        public int HomeSubstitutionsUsed => usedHomeSubstitutes.Count;
+        public int AwaySubstitutionsUsed => usedAwaySubstitutes.Count;
 
         public bool TrySpawnStartingXIs()
         {
             if (!ValidateSetup()) return false;
 
             ClearSpawnedPlayers();
+            usedHomeSubstitutes.Clear();
+            usedAwaySubstitutes.Clear();
+            replacedHomeStarters.Clear();
+            replacedAwayStarters.Clear();
             SpawnTeam(homeSquad, TeamSide.Home, homeAnchor, false);
             SpawnTeam(awaySquad, TeamSide.Away, awayAnchor, true);
 
@@ -71,6 +81,44 @@ namespace Prysmatch.Teams
                 return false;
             }
 
+            return true;
+        }
+
+        public bool TrySubstitute(TeamSide side, int outgoingShirtNumber, int incomingShirtNumber)
+        {
+            SquadDefinition squad = side == TeamSide.Home ? homeSquad : awaySquad;
+            HashSet<int> usedSubs = side == TeamSide.Home ? usedHomeSubstitutes : usedAwaySubstitutes;
+            HashSet<int> replacedStarters = side == TeamSide.Home ? replacedHomeStarters : replacedAwayStarters;
+
+            if (squad == null || usedSubs.Count >= 5 || replacedStarters.Contains(outgoingShirtNumber) ||
+                usedSubs.Contains(incomingShirtNumber))
+                return false;
+
+            PlayerAgent outgoing = spawnedPlayers.Find(p =>
+                p != null && p.Team == side && p.ShirtNumber == outgoingShirtNumber);
+            SquadPlayer incoming = System.Array.Find(squad.Players, p =>
+                p != null && !p.isStarter && p.shirtNumber == incomingShirtNumber);
+
+            if (outgoing == null || incoming == null || incoming.attributes == null)
+                return false;
+
+            int listIndex = spawnedPlayers.IndexOf(outgoing);
+            Vector3 position = outgoing.transform.position;
+            Quaternion rotation = outgoing.transform.rotation;
+            Transform parent = outgoing.transform.parent;
+            int slot = outgoing.FormationSlot;
+            bool userControlled = outgoing.IsUserControlled;
+
+            PlayerAgent replacement = Instantiate(playerPrefab, position, rotation, parent);
+            replacement.Initialise(side, incoming.shirtNumber, userControlled, incoming.attributes);
+            replacement.SetSquadIdentity(incoming.displayName, incoming.role);
+            replacement.SetFormationSlot(slot);
+            replacement.gameObject.name = $"{squad.TeamName}_{incoming.shirtNumber:00}_{incoming.displayName}";
+
+            spawnedPlayers[listIndex] = replacement;
+            usedSubs.Add(incomingShirtNumber);
+            replacedStarters.Add(outgoingShirtNumber);
+            Destroy(outgoing.gameObject);
             return true;
         }
 
