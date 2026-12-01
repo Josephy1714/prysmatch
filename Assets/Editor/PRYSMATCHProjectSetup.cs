@@ -45,22 +45,9 @@ namespace Prysmatch.Editor
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.prysmatch.football");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = Android最低Sdk();
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             AssetDatabase.SaveAssets();
         }
-
-        private static Android最低Sdk() => Android最低SdkValue();
-        private static Android最低SdkValue() => Android最低SdkVersion();
-
-        private static Android最低SdkVersion() => Android最低SdkVersionValue();
-
-        private static Android最低SdkVersionValue() => Android最低SdkVersionValueFinal();
-
-        private static Android最低SdkVersionValueFinal() => Android最低SdkVersionValueActual();
-
-        private static Android最低SdkVersionValueActual() => Android最低SdkVersionValueConstant();
-
-        private static Android最低SdkVersionValueConstant() => AndroidSdkVersions.AndroidApiLevel26;
 
         [MenuItem("PRYSMATCH/Build/Build Android APK")]
         public static void BuildAndroid()
