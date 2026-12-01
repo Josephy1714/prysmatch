@@ -4,24 +4,32 @@ This folder contains the first C# foundation for PRYSMATCH.
 
 ## Current source modules
 
-- Core: team identity and match phase/clock flow, including halftime and full-time.
-- Players: data-driven player attributes and a CharacterController locomotion prototype with acceleration, turning, sprint and jump.
-- Ball: Rigidbody-based football prototype with kick impulse, lift and spin.
-- Formation: initial 4-3-3 local pitch positions.
-- Input: UI-independent virtual joystick state for touch controls.
+- **Core:** team identity and match phase/clock flow, including halftime and full-time.
+- **Players:** data-driven player attributes, role identity, formation-slot tracking, and a CharacterController locomotion prototype with acceleration, turning, sprint and jump.
+- **Ball:** Rigidbody-based football prototype with kick impulse, lift and spin.
+- **Formation:** initial 4-3-3 local pitch positions.
+- **Teams:** validated 18-player squad data (11 starters + 7 substitutes), a starting-XI spawner for 22 players, and a lightweight team-shape/first-defender-pressure AI prototype.
+- **Input:** UI-independent virtual joystick state for touch controls.
 
-## Important status
+## Current milestone status
 
-These scripts are source foundations, not a complete playable match. The player controller is a locomotion prototype; it does not yet provide final animation assets, ball possession, passing/shooting input, opponent AI, referee logic, substitution UI or final character models. The 4-3-3 data is not yet connected to a full 22-player match scene.
+The code now has a data path for two 18-player squads and can spawn 22 starting players **when** valid squad assets, a rigged player prefab and formation anchors are assigned in a Unity scene. The tactical brain can move AI-controlled field players toward their shape targets and send the nearest outfield player to pressure the ball.
+
+This is still a source foundation, not a playable match. No Unity scene, configured squad assets, finished 3D player models, animation controller, touch HUD, full football decision AI, match rules integration, or Android APK has been produced. The C# has not yet been compiled or tested in Unity.
 
 ## Scene setup still required
 
-1. Create a Unity 6 URP project and merge this Assets/PRYSMATCH folder and Packages/manifest.json.
-2. Add a pitch with dimensions approximately 105 x 68 Unity units.
-3. Create a player prefab with a CharacterController and PlayerAgent.
+1. Open a Unity 6 URP project and merge this folder and `Packages/manifest.json`.
+2. Create a pitch with dimensions approximately 105 x 68 Unity units.
+3. Create a rigged player prefab with a CharacterController, PlayerAgent, Animator and a compatible animation controller. Do not use primitive/capsule fallback characters.
 4. Create a ball prefab with Rigidbody, SphereCollider and BallController.
-5. Add MatchManager to a scene object.
-6. Connect touch UI to VirtualJoystickState and PlayerAgent.SetMoveInput.
-7. Validate compilation and gameplay in Unity Editor and on Android before calling this milestone playable.
+5. Create two separate SquadDefinition assets. Each must contain exactly 18 named players, unique shirt numbers, assigned PlayerAttributes, and exactly 11 starters.
+6. Add MatchSquadSpawner to a scene object; assign both squads, the rigged player prefab, and home/away formation anchors.
+7. Add one TeamTacticalBrain for each side; assign the same spawner, ball transform, the correct team side and its formation anchor.
+8. Add MatchManager and connect the match flow to the match presentation.
+9. Connect touch UI to VirtualJoystickState and PlayerAgent.SetMoveInput.
+10. Compile and validate the scene in Unity Editor, then profile and test on Android before calling this milestone playable.
 
-The repository intentionally does not include generated or third-party player assets. Asset licences must be checked and retained before use.
+## Asset and quality requirements
+
+The repository intentionally does not include generated or third-party player assets. Distinct, believable faces and bodies require properly licensed or original rigged meshes, face/hair assets, materials and animation clips; code alone cannot create AAA-quality player likenesses. Asset licences must be checked and retained before use.
