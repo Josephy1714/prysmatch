@@ -83,19 +83,19 @@ namespace Prysmatch.Players
             float armLength = 0.64f;
 
             // Torso is a shaped loft with shoulders, chest, waist and hips, not a capsule.
-            AddLoft("Torso", visualRoot, new Vector3(0, 1.05f, 0), shirtMat,
+            AddLoft("Torso", visualRoot, new Vector3(0, 0.85f, 0), shirtMat,
                 new[] { new Vector3(0.20f, 0.17f, 0.105f), new Vector3(0.25f, 0.19f, 0.12f),
                         new Vector3(shoulder, 0.17f, 0.115f), new Vector3(shoulder * 0.91f, 0.14f, 0.10f) },
-                new[] { 0f, 0.28f, 0.76f, 1f });
+                new[] { 0f, 0.18f, 0.48f, 0.68f });
             AddLoft("Shorts", visualRoot, new Vector3(0, 0.78f, 0), shortsMat,
                 new[] { new Vector3(hip, 0.12f, 0.105f), new Vector3(0.23f, 0.13f, 0.11f),
-                        new Vector3(0.19f, 0.10f, 0.09f) }, new[] { 0f, 0.55f, 1f });
+                        new Vector3(0.19f, 0.10f, 0.09f) }, new[] { 0f, 0.18f, 0.32f });
 
             // Neck and sculpted head.
-            AddLoft("Neck", visualRoot, new Vector3(0, 1.39f, 0), skinMat,
+            AddLoft("Neck", visualRoot, new Vector3(0, 1.47f, 0), skinMat,
                 new[] { new Vector3(0.075f, 0.065f, 0.065f), new Vector3(0.065f, 0.06f, 0.06f) },
-                new[] { 0f, 1f });
-            Transform head = AddEllipsoid("Head", visualRoot, new Vector3(0, 1.59f, 0.005f),
+                new[] { 0f, 0.14f });
+            Transform head = AddEllipsoid("Head", visualRoot, new Vector3(0, 1.64f, 0.005f),
                 new Vector3(Range(0.105f, 0.122f), Range(0.135f, 0.15f), 0.105f), skinMat);
             AddFace(head, skinMat, eyeMat, whiteMat, hairMat);
 
@@ -104,16 +104,16 @@ namespace Prysmatch.Players
             {
                 float x = side * shoulder * 0.93f;
                 Transform upperArm = AddLoft(side < 0 ? "LeftUpperArm" : "RightUpperArm", visualRoot,
-                    new Vector3(x, 1.27f, 0), skinMat,
+                    new Vector3(x, 1.48f, 0), skinMat,
                     new[] { new Vector3(0.085f, 0.075f, 0.075f), new Vector3(0.071f, 0.065f, 0.065f),
-                            new Vector3(0.055f, 0.05f, 0.05f) }, new[] { 0f, 0.58f, 1f });
-                upperArm.localRotation = Quaternion.Euler(0, 0, side * -9f);
+                            new Vector3(0.055f, 0.05f, 0.05f) }, new[] { 0f, 0.18f, 0.35f });
+                upperArm.localRotation = Quaternion.Euler(180f, 0, side * -9f);
                 Transform forearm = AddLoft(side < 0 ? "LeftForearm" : "RightForearm", visualRoot,
-                    new Vector3(x + side * 0.045f, 0.96f, 0), skinMat,
+                    new Vector3(x + side * 0.045f, 1.12f, 0), skinMat,
                     new[] { new Vector3(0.058f, 0.055f, 0.052f), new Vector3(0.048f, 0.045f, 0.044f),
-                            new Vector3(0.036f, 0.035f, 0.034f) }, new[] { 0f, 0.55f, 1f });
-                forearm.localRotation = Quaternion.Euler(0, 0, side * -5f);
-                AddEllipsoid(side < 0 ? "LeftHand" : "RightHand", visualRoot, new Vector3(x + side * 0.065f, 0.84f, 0),
+                            new Vector3(0.036f, 0.035f, 0.034f) }, new[] { 0f, 0.15f, 0.30f });
+                forearm.localRotation = Quaternion.Euler(180f, 0, side * -5f);
+                AddEllipsoid(side < 0 ? "LeftHand" : "RightHand", visualRoot, new Vector3(x + side * 0.065f, 0.79f, 0),
                     new Vector3(0.045f, 0.075f, 0.032f), skinMat);
             }
 
@@ -121,24 +121,24 @@ namespace Prysmatch.Players
             for (int side = -1; side <= 1; side += 2)
             {
                 float lx = side * 0.125f * buildScale;
-                AddLoft(side < 0 ? "LeftThigh" : "RightThigh", visualRoot, new Vector3(lx, 0.70f, 0), skinMat,
+                AddLoft(side < 0 ? "LeftThigh" : "RightThigh", visualRoot, new Vector3(lx, 0.72f, 0), skinMat,
                     new[] { new Vector3(0.105f, 0.10f, 0.095f), new Vector3(0.09f, 0.085f, 0.08f),
-                            new Vector3(0.068f, 0.065f, 0.065f) }, new[] { 0f, 0.48f, 1f });
-                AddEllipsoid("Knee", visualRoot, new Vector3(lx, 0.34f, 0.005f),
+                            new Vector3(0.068f, 0.065f, 0.065f) }, new[] { 0f, 0.18f, 0.36f });
+                Transform thigh = visualRoot.Find(side < 0 ? "LeftThigh" : "RightThigh");\n                if (thigh != null) thigh.localRotation = Quaternion.Euler(180f, 0f, 0f);\n                AddEllipsoid("Knee", visualRoot, new Vector3(lx, 0.34f, 0.005f),
                     new Vector3(0.069f, 0.07f, 0.068f), skinMat);
-                AddLoft(side < 0 ? "LeftSockCalf" : "RightSockCalf", visualRoot, new Vector3(lx, 0.32f, 0), socksMat,
+                AddLoft(side < 0 ? "LeftSockCalf" : "RightSockCalf", visualRoot, new Vector3(lx, 0.34f, 0), socksMat,
                     new[] { new Vector3(0.061f, 0.06f, 0.06f), new Vector3(0.052f, 0.05f, 0.05f),
-                            new Vector3(0.044f, 0.043f, 0.043f) }, new[] { 0f, 0.55f, 1f });
-                AddEllipsoid("Boot", visualRoot, new Vector3(lx, 0.075f, 0.045f),
+                            new Vector3(0.044f, 0.043f, 0.043f) }, new[] { 0f, 0.17f, 0.34f });
+                Transform calf = visualRoot.Find(side < 0 ? "LeftSockCalf" : "RightSockCalf");\n                if (calf != null) calf.localRotation = Quaternion.Euler(180f, 0f, 0f);\n                AddEllipsoid("Boot", visualRoot, new Vector3(lx, 0.075f, 0.045f),
                     new Vector3(0.065f, 0.055f, 0.13f), bootMat);
                 AddEllipsoid("BootStudPlate", visualRoot, new Vector3(lx, 0.035f, 0.045f),
                     new Vector3(0.061f, 0.018f, 0.12f), trimMat);
             }
 
             // Shirt trim and shirt number are geometry/material accents, avoiding text dependencies.
-            AddEllipsoid("LeftShoulderTrim", visualRoot, new Vector3(-shoulder * 0.91f, 1.31f, 0),
+            AddEllipsoid("LeftShoulderTrim", visualRoot, new Vector3(-shoulder * 0.91f, 1.48f, 0),
                 new Vector3(0.045f, 0.10f, 0.12f), trimMat);
-            AddEllipsoid("RightShoulderTrim", visualRoot, new Vector3(shoulder * 0.91f, 1.31f, 0),
+            AddEllipsoid("RightShoulderTrim", visualRoot, new Vector3(shoulder * 0.91f, 1.48f, 0),
                 new Vector3(0.045f, 0.10f, 0.12f), trimMat);
 
             ProceduralPlayerMotion motion = visualRoot.gameObject.AddComponent<ProceduralPlayerMotion>();
