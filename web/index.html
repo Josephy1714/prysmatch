@@ -1,35 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#07111c" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>PRYSMATCH — Football redefined</title>
-</head>
-<body>
-  <div id="game"></div>
-  <div id="hud">
-    <div class="topbar">
-      <div class="club home"><span class="crest">P</span><span>NAIROBI COMETS</span></div>
-      <div class="score"><strong id="homeScore">0</strong><span>—</span><strong id="awayScore">0</strong><small id="clock">00:00</small></div>
-      <div class="club away"><span>COASTAL UNITED</span><span class="crest awaycrest">C</span></div>
-    </div>
-    <div id="message">KICK OFF</div>
-    <div class="bottom-ui">
-      <div id="stick-zone"><div id="stick"><div id="knob"></div></div></div>
-      <div class="actions">
-        <button data-action="switch">SWITCH</button>
-        <button data-action="through">THROUGH</button>
-        <button data-action="pass">PASS</button>
-        <button data-action="shoot" class="primary">SHOOT</button>
-        <button data-action="tackle">TACKLE</button>
-        <button data-action="sprint">SPRINT</button>
-      </div>
-    </div>
-    <div id="pause"><button id="pauseBtn">Ⅱ</button></div>
-    <div id="overlay" class="hidden"><div class="panel"><div class="brand">PRYS<span>MATCH</span></div><h1 id="overlayTitle">MATCH PAUSED</h1><p id="overlayText">Football redefined.</p><button id="resumeBtn">RESUME MATCH</button><button id="restartBtn" class="secondary">RESTART</button></div></div>
-  </div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101a23"><title>GRIDLOCK: ESCAPE</title></head><body><main class="app"><header><div><div class="logo">GRIDLOCK<b>:</b> ESCAPE</div><div class="eyebrow">THE PARKING PUZZLE</div></div><button class="icon" id="sound">♪</button></header><section class="intro"><div class="eyebrow">A LITTLE SPACE. A BIG ESCAPE.</div><h1>Clear the way.<br><span class="gold">Make your escape.</span></h1><p>Slide the traffic. Free your car. Beat the grid.</p></section><section class="stats"><div class="stat"><small>LEVEL</small><strong id="levelNo">01</strong></div><div class="stat"><small>MOVES</small><strong id="moves">0</strong></div><div class="stat"><small>TIME</small><strong id="time">00:00</strong></div><div class="stat"><small>UNLOCKED</small><strong>30</strong></div></section><div class="wrap"><div class="board" id="board"></div></div><div class="controls"><button class="control" id="undo">↶ UNDO</button><button class="control" id="reset">↻ RESET</button><button class="control primary" id="hint">HINT · 3</button><button class="control" id="levelBtn">LEVELS</button></div><div class="footer"><span>30 PUZZLES</span><span>GRIDLOCK CLUB</span></div><div class="progress"><span id="progress"></span></div><div class="toast" id="toast"></div>
+<div class="modal" id="home"><div class="panel"><div class="logo">GRIDLOCK<b>:</b> ESCAPE</div><div class="eyebrow">A LITTLE SPACE. A BIG ESCAPE.</div><p>Traffic is jammed. Your red car is trapped. Slide the blockers and find your way out.</p><button class="cta" id="play">PLAY NOW</button><button class="cta ghost" id="how">HOW TO PLAY</button></div></div>
+<div class="modal hide" id="win"><div class="panel"><div class="eyebrow">CLEAN GETAWAY</div><h2>YOU'RE OUT!</h2><div class="stars" id="stars">★★★</div><p id="winMoves"></p><button class="cta" id="next">NEXT LEVEL</button><button class="cta ghost" id="closeWin">CLOSE</button></div></div>
+<div class="modal hide" id="levels"><div class="panel"><div class="eyebrow">CHOOSE YOUR CHALLENGE</div><h2>LEVEL SELECT</h2><div class="tiles" id="tiles"></div><button class="cta ghost" id="closeLevels">CLOSE</button></div></div>
+<div class="modal hide" id="howModal"><div class="panel"><div class="eyebrow">THREE SIMPLE RULES</div><h2>HOW TO ESCAPE</h2><p>Drag cars along their lane. Horizontal cars slide sideways; vertical cars slide up and down. Cars cannot overlap. Clear the red car's lane and slide it right through the exit.</p><button class="cta" id="closeHow">GOT IT</button></div></div></main><script type="module" src="/src/main.js"></script></body></html>
