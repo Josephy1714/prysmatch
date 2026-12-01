@@ -57,7 +57,8 @@ namespace Prysmatch.Teams
 
             foreach (PlayerAgent player in players)
             {
-                if (player == null || player.Team != team || player.IsUserControlled) continue;
+                if (player == null || player.Team != team || player.IsUserControlled ||
+                    (ballGameplay != null && ballGameplay.CurrentOwner == player)) continue;
 
                 Vector3 basePosition = Formation433.Positions[player.FormationSlot];
 
