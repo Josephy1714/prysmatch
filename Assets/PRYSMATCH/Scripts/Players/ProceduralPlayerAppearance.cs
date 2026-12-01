@@ -79,9 +79,6 @@ namespace Prysmatch.Players
 
             float shoulder = 0.39f * buildScale;
             float hip = 0.25f * buildScale;
-            float legLength = 0.88f;
-            float armLength = 0.64f;
-
             // Torso is a shaped loft with shoulders, chest, waist and hips, not a capsule.
             AddLoft("Torso", visualRoot, new Vector3(0, 0.85f, 0), shirtMat,
                 new[] { new Vector3(0.20f, 0.17f, 0.105f), new Vector3(0.25f, 0.19f, 0.12f),
@@ -215,7 +212,7 @@ namespace Prysmatch.Players
                     float angle = s * Mathf.PI * 2f / sides;
                     int index = r * sides + s;
                     vertices[index] = new Vector3(Mathf.Cos(angle) * rings[r].x,
-                        heights[r] * (1.0f + rings[r].y * 0.0f), Mathf.Sin(angle) * rings[r].z);
+                        heights[r], Mathf.Sin(angle) * rings[r].z);
                     uv[index] = new Vector2((float)s / sides, heights[r]);
                 }
             }
