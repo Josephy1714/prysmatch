@@ -4,7 +4,7 @@ This folder contains the first C# foundation for PRYSMATCH.
 
 ## Current source modules
 
-- **Core:** team identity and match phase/clock flow, including halftime and full-time.
+- **Core:** team identity, match phase/clock flow including halftime and full-time, and landscape-only mobile display defaults.
 - **Players:** data-driven player attributes, role identity, formation-slot tracking, and a CharacterController locomotion prototype with acceleration, turning, sprint and jump.
 - **Ball:** Rigidbody football with controllable possession, release, ground passing, lofted passing, shooting toward assigned goal targets, goal-line detection, score registration and centre-spot kick-off reset.
 - **Formation:** initial 4-3-3 local pitch positions.
@@ -29,7 +29,7 @@ This is still a source foundation, not a playable match. No Unity scene, configu
 8. Add BallGameplayController; assign the ball, MatchSquadSpawner and both goal target transforms. Connect TryPass, TryLoftedPass and TryShoot to the future touch HUD.
 9. Add a GoalTrigger with a BoxCollider set as a trigger behind each goal line. Set each trigger's defending team, MatchManager, BallGameplayController and centre-spot transform.
 10. Add MatchManager and connect the match flow to the match presentation.
-11. Add MatchPlayerInputRouter and assign the squad spawner, joystick state, ball gameplay controller and gameplay camera.
+11. Add MatchPlayerInputRouter and assign the squad spawner, joystick state, ball gameplay controller and gameplay camera. LandscapeDisplay enforces landscape at runtime; AndroidLandscapeDefaults applies landscape project settings in the Unity Editor.
 12. Build the actual touch HUD and wire its buttons to MatchPlayerInputRouter actions.
 13. Compile and validate the scene in Unity Editor, then profile and test on Android before calling this milestone playable.
 
