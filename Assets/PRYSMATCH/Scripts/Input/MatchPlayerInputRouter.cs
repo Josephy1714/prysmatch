@@ -52,7 +52,19 @@ namespace Prysmatch.Input
 
         public bool SwitchPlayer()
         {
-            return SelectNearestOutfieldPlayer();
+            return SelectNextOutfieldPlayer();
+        }
+
+        public bool ThroughPass()
+        {
+            return ballGameplay != null && ballGameplay.CurrentOwner == SelectedPlayer &&
+                   ballGameplay.TryThroughPass();
+        }
+
+        public bool Tackle()
+        {
+            return ballGameplay != null && SelectedPlayer != null &&
+                   ballGameplay.TryTackle(SelectedPlayer);
         }
 
         public bool Pass()
@@ -84,6 +96,32 @@ namespace Prysmatch.Input
             if (SelectedPlayer != null) SelectedPlayer.SetMoveInput(Vector2.zero, false);
         }
 
+        private bool SelectNextOutfieldPlayer()
+        {
+            if (squads == null) return false;
+            System.Collections.Generic.List<PlayerAgent> candidates =
+                new System.Collections.Generic.List<PlayerAgent>();
+            foreach (PlayerAgent player in squads.SpawnedPlayers)
+                if (player != null && player.Team == userTeam && player.Role != PlayerRole.Goalkeeper)
+                    candidates.Add(player);
+            if (candidates.Count == 0) return false;
+            int current = candidates.IndexOf(SelectedPlayer);
+            int next = (current + 1) % candidates.Count;
+            SetSelectedPlayer(candidates[next]);
+            return true;
+        }
+
+        private void SetSelectedPlayer(PlayerAgent player)
+        {
+            if (SelectedPlayer != null)
+            {
+                SelectedPlayer.SetUserControlled(false);
+                SelectedPlayer.SetMoveInput(Vector2.zero, false);
+            }
+            SelectedPlayer = player;
+            SelectedPlayer.SetUserControlled(true);
+        }
+
         private bool SelectNearestOutfieldPlayer()
         {
             if (squads == null || ballGameplay == null) return false;
@@ -106,14 +144,7 @@ namespace Prysmatch.Input
             }
 
             if (nearest == null) return false;
-            if (SelectedPlayer != null)
-            {
-                SelectedPlayer.SetUserControlled(false);
-                SelectedPlayer.SetMoveInput(Vector2.zero, false);
-            }
-
-            SelectedPlayer = nearest;
-            SelectedPlayer.SetUserControlled(true);
+            SetSelectedPlayer(nearest);
             return true;
         }
     }
