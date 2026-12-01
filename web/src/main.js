@@ -29,13 +29,16 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.145,metalness:1,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:2.35});
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.075,metalness:.92,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:3.6,specularIntensity:1,specularColor:0xffffff});
  const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.12,metalness:.55,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.94});
  const chrome=new THREE.MeshPhysicalMaterial({color:0xdce8ee,roughness:.105,metalness:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:2.8}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
  const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
  const depth=length*CELL*.72,width=1.26,bodyY=.48;
  rounded(g,width,bodyY,depth,paint,0,.5,0,.17);
  rounded(g,width*.82,.13,depth*.22,paint,0,.76,depth*.34,.07);
+ // Polished metal hood/deck inlays: deliberate bright reflections make the metallic finish read clearly on mobile.
+ rounded(g,.055,.025,depth*.17,chrome,0,.635,depth*.34,.018);
+ rounded(g,.055,.025,depth*.15,chrome,0,.635,-depth*.35,.018);
  rounded(g,width*.82,.12,depth*.2,paint,0,.74,-depth*.36,.06);
  const cabLen=Math.min(depth*.58,1.82),cabZ=depth*.015;
  rounded(g,width*.79,.53,cabLen,paint,0,.91,cabZ,.15);
