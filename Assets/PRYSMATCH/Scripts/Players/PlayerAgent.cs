@@ -33,6 +33,10 @@ namespace Prysmatch.Players
         {
             controller = GetComponent<CharacterController>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
+            // A prefab without an authored skinned model receives the original procedural visual.
+            // Existing artist-authored models are preserved and never overwritten.
+            if (GetComponentInChildren<Renderer>() == null)
+                gameObject.AddComponent<ProceduralPlayerAppearance>();
             if (ballControlAnchor == null)
             {
                 GameObject anchor = new GameObject("BallControlAnchor");
@@ -49,6 +53,18 @@ namespace Prysmatch.Players
             IsUserControlled = userControlled;
             if (playerData != null) attributes = playerData;
             gameObject.name = $"{team}_Player_{shirtNumber:00}";
+            ProceduralPlayerAppearance generated = GetComponent<ProceduralPlayerAppearance>();
+            if (generated != null)
+            {
+                int seed = (int)team * 100000 + shirtNumber * 7919;
+                string identity = DisplayName ?? gameObject.name;
+                for (int i = 0; i < identity.Length; i++) seed = unchecked(seed * 31 + identity[i]);
+                Color primary = team == TeamSide.Home
+                    ? new Color(0.06f, 0.16f, 0.78f)
+                    : new Color(0.78f, 0.07f, 0.09f);
+                Color secondary = team == TeamSide.Home ? Color.white : new Color(0.96f, 0.82f, 0.12f);
+                generated.ConfigureIdentity(identity, seed, primary, secondary);
+            }
         }
 
         public void SetFormationSlot(int slot)
