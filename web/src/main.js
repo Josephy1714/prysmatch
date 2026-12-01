@@ -29,43 +29,70 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.085,metalness:1,clearcoat:.85,clearcoatRoughness:.025,envMapIntensity:2.1,specularIntensity:1,specularColor:0xffffff});
- const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.12,metalness:.55,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.94});
- const chrome=new THREE.MeshPhysicalMaterial({color:0xd8e0e5,roughness:.075,metalness:1,clearcoat:.9,clearcoatRoughness:.025,envMapIntensity:2.4}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
- const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
- const depth=length*CELL*.72,width=1.26,bodyY=.48;
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.085,metalness:1,clearcoat:.9,clearcoatRoughness:.022,envMapIntensity:2.1,specularIntensity:1,specularColor:0xffffff});
+ const dark=std(0x10171d,.78,.18),rubber=std(0x090d11,.88),glass=new THREE.MeshPhysicalMaterial({color:0x102b3b,roughness:.1,metalness:.48,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.7});
+ const chrome=new THREE.MeshPhysicalMaterial({color:0xd8e0e5,roughness:.075,metalness:1,clearcoat:.9,clearcoatRoughness:.025,envMapIntensity:2.2});
+ const headMat=new THREE.MeshStandardMaterial({color:0xf4fbff,emissive:0xd9f2ff,emissiveIntensity:1.35,roughness:.18,metalness:.1});
+ const tailMat=new THREE.MeshStandardMaterial({color:0xb50919,emissive:0xff1028,emissiveIntensity:1.15,roughness:.2,metalness:.15});
+ const depth=length*CELL*.72,width=1.26,bodyY=.48,front=depth/2,rear=-depth/2;
+ // Main sculpted body and separate hood/deck volumes.
  rounded(g,width,bodyY,depth,paint,0,.5,0,.17);
- rounded(g,width*.82,.13,depth*.22,paint,0,.76,depth*.34,.07);
- // Polished metal hood/deck inlays: deliberate bright reflections make the metallic finish read clearly on mobile.
- rounded(g,.055,.025,depth*.17,chrome,0,.635,depth*.34,.018);
- rounded(g,.055,.025,depth*.15,chrome,0,.635,-depth*.35,.018);
- rounded(g,width*.82,.12,depth*.2,paint,0,.74,-depth*.36,.06);
- const cabLen=Math.min(depth*.58,1.82),cabZ=depth*.015;
- rounded(g,width*.79,.53,cabLen,paint,0,.91,cabZ,.15);
- rounded(g,width*.72,.37,cabLen*.88,glass,0,.96,cabZ,.12);
- rounded(g,width*.76,.1,cabLen*.48,paint,0,1.2,cabZ,.07);
- // Window pillars and chrome beltline
- for(const x of [-width*.4,width*.4]){cube(g,.065,.39,cabLen*.92,paint,x,.96,cabZ);cube(g,.022,.022,depth*.68,chrome,x,.69,0);rounded(g,.026,.22,depth*.7,chrome,x*1.01,.49,0,.035);rounded(g,.026,.075,depth*.56,paint,x*1.015,.34,0,.025)}
- // Front/rear fascia, grille and lamps
- rounded(g,width*.72,.15,.14,paint,0,.46,depth/2-.015,.045);
- rounded(g,width*.72,.15,.14,paint,0,.46,-depth/2+.015,.045);
- rounded(g,.46,.1,.035,chrome,0,.54,depth/2+.07,.02);
- for(const x of [-.48,.48]){rounded(g,.24,.105,.06,lamp,x,.58,depth/2-.04,.03);rounded(g,.24,.105,.06,tail,x,.58,-depth/2+.04,.03)}
- // Side mirrors and door handles
- for(const x of [-.77,.77]){rounded(g,.16,.1,.2,paint,x,.86,cabZ+cabLen*.3,.04);cube(g,.028,.028,.52,chrome,x,.63,0)}
+ rounded(g,width*.83,.105,depth*.235,paint,0,.765,front-depth*.13,.065);
+ rounded(g,width*.82,.12,depth*.22,paint,0,.75,rear+depth*.12,.065);
+ // A dark panoramic cabin with a clearly sloped windscreen at the FRONT (+Z).
+ const cabLen=Math.min(depth*.57,1.78),cabZ=depth*.005;
+ rounded(g,width*.79,.51,cabLen,paint,0,.91,cabZ,.15);
+ rounded(g,width*.72,.365,cabLen*.88,glass,0,.96,cabZ,.12);
+ // Front windscreen frame and rear glass divider make the cabin direction readable.
+ rounded(g,width*.68,.055,cabLen*.23,glass,0,1.075,cabZ+cabLen*.34,.045);
+ rounded(g,width*.68,.055,cabLen*.2,glass,0,1.075,cabZ-cabLen*.34,.045);
+ rounded(g,width*.75,.075,cabLen*.12,paint,0,1.19,cabZ,.045);
+ for(const x of [-width*.4,width*.4]){
+  cube(g,.065,.38,cabLen*.92,paint,x,.96,cabZ);
+  cube(g,.022,.022,depth*.67,chrome,x,.69,0);
+  rounded(g,.026,.2,depth*.68,chrome,x*1.01,.49,0,.025);
+ }
+ // FRONT: wide black grille, two bright LED headlamps and a metallic lower splitter.
+ rounded(g,width*.82,.17,.105,paint,0,.455,front-.035,.045);
+ rounded(g,width*.43,.145,.035,dark,0,.49,front+.018,.025);
+ for(let k=0;k<3;k++)cube(g,width*.34,.012,.018,chrome,0,.455+k*.032,front+.039);
+ for(const x of [-.47,.47]){
+  rounded(g,.25,.115,.055,headMat,x,.585,front-.035,.035);
+  rounded(g,.27,.035,.035,headMat,x,.515,front+.005,.015);
+ }
+ rounded(g,width*.76,.055,.12,chrome,0,.365,front-.015,.025);
+ // REAR: unmistakable full-width red LED signature and a recessed number plate.
+ rounded(g,width*.82,.16,.105,paint,0,.455,rear+.035,.045);
+ rounded(g,width*.72,.075,.035,dark,0,.485,rear-.018,.02);
+ rounded(g,width*.66,.075,.045,tailMat,0,.59,rear+.005,.025);
+ for(const x of [-.48,.48])rounded(g,.2,.13,.045,tailMat,x,.57,rear+.012,.035);
+ rounded(g,.34,.105,.025,chrome,0,.425,rear-.045,.018);
+ rounded(g,.26,.065,.018,dark,0,.428,rear-.062,.012);
+ // Side mirrors, door handles and subtle side skirts.
+ for(const x of [-.77,.77]){
+  rounded(g,.16,.095,.19,paint,x,.86,cabZ+cabLen*.29,.04);
+  cube(g,.028,.028,.5,chrome,x,.63,0);
+  rounded(g,.055,.075,depth*.7,dark,x,.34,0,.025);
+ }
+ // Wheels: dark tyres with machined multi-spoke alloy faces.
  const wheels=[];
  for(const x of [-.75,.75])for(const z of [-depth*.34,depth*.34]){
   const wg=new THREE.Group();wg.position.set(x,.29,z);g.add(wg);
-  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.17,24),dark);tire.rotation.z=Math.PI/2;tire.castShadow=true;wg.add(tire);
-  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.18,20),chrome);rim.rotation.z=Math.PI/2;wg.add(rim);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.19,16),std(0xaab9c0,.12,1));hub.rotation.z=Math.PI/2;wg.add(hub);
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.17,24),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;wg.add(tire);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.18,24),chrome);rim.rotation.z=Math.PI/2;wg.add(rim);
+  for(let spoke=0;spoke<5;spoke++){
+   const a=spoke*Math.PI*2/5;
+   const bar=rounded(wg,.035,.025,.29,chrome,0,0,0,.012);
+   bar.rotation.x=a;
+  }
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.19,16),std(0x9eafb8,.12,1));hub.rotation.z=Math.PI/2;wg.add(hub);
   wheels.push(wg);
  }
- // Rear-view mirror, exhaust and subtle roof antenna
- rounded(g,.07,.08,.17,dark,0,1.27,-cabZ-cabLen*.3,.03);
- for(const x of [-.43,.43])cyl(g,.045,.1,chrome,x,.42,-depth/2,.0);
+ // Rear exhaust outlets and front/rear identity details.
+ for(const x of [-.43,.43])cyl(g,.045,.1,chrome,x,.405,rear+.005);
+ rounded(g,.045,.07,.14,dark,0,1.24,cabZ-cabLen*.32,.02);
  g.traverse(o=>{if(o.isMesh)o.userData.vehicle=id});
- return {group:g,wheels,tail};
+ return {group:g,wheels,tail:tailMat};
 }
 function clearScene(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else if(o.material)o.material.dispose()});scene.clear()}
 function building(x,z,w,d,h,color,theme,style=0){
