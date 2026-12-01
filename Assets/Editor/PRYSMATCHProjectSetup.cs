@@ -29,10 +29,14 @@ namespace Prysmatch.Editor
             Directory.CreateDirectory("Assets/PRYSMATCH/Scenes");
             if (!File.Exists(ScenePath))
             {
+                Scene previousScene = SceneManager.GetActiveScene();
                 Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                SceneManager.SetActiveScene(scene);
                 GameObject bootstrap = new GameObject("PRYSMATCH_RuntimeMatch");
                 bootstrap.AddComponent<global::Prysmatch.RuntimeMatchBootstrap>();
                 EditorSceneManager.SaveScene(scene, ScenePath);
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    SceneManager.SetActiveScene(previousScene);
             }
 
             EditorBuildSettingsScene[] current = EditorBuildSettings.scenes;
