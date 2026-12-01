@@ -2,72 +2,53 @@
 
 **Football redefined.**
 
-PRYSMATCH is an original, offline-first 3D mobile football simulation for Android, built with Unity 6 and C#.
+PRYSMATCH is an original football game project targeting Android, with an offline 11v11 match against AI as its first major goal.
 
-The goal is a genuinely playable 11v11 football experience with responsive player control, believable football movement, intelligent AI opponents and teammates, realistic ball behaviour, and a complete match presentation.
+## Development tracks
+
+The repository preserves the original Unity 6 / C# foundation and now includes a separate browser-native 3D implementation intended for Android packaging through Capacitor.
+
+- **Unity foundation:** `development/unity-foundation`
+- **Three.js + Capacitor Android track:** `development/capacitor-threejs`
+
+The Capacitor branch is based on the Unity foundation branch, so the original scripts, project settings, documentation and development history remain available alongside the new web runtime. Neither track changes `main`.
+
+## Android packaging
+
+The Three.js game lives in `web/` and uses Vite, Three.js and Capacitor. A GitHub Actions workflow builds a debug APK on pushes to `development/capacitor-threejs`.
+
+Workflow: `.github/workflows/android-capacitor-apk.yml`
+
+The APK is published as the Actions artifact **PRYSMATCH-Android-APK** after a successful build. The debug APK is for device testing and is not Play Store signed.
+
+## Current web-game prototype
+
+The initial runtime scaffold includes:
+
+- Landscape-first match HUD and touch joystick
+- A 3D pitch, goals, stadium blockout and ball
+- 22 on-pitch player prototypes in 11v11 formations
+- Basic player switching, movement, sprint, passing, through balls, shooting and tackling
+- Early opponent/team movement logic, scoring, clock, halftime and pause/restart UI
+
+This is an early playable foundation, not a finished football simulation. Player visuals are temporary procedural prototypes; realistic skinned player models, proper animation clips, advanced football AI, goalkeeper behaviours, substitutions, fouls/cards, set pieces, referees, crowd/audio and complete match rules still need implementation and testing.
 
 ## Product principles
 
-- Build a playable football match before polishing menus.
-- 11 players per side from the first playable match milestone.
-- Original fictional teams, players, branding and presentation.
-- Mobile-first performance, with scalable graphics settings.
-- Offline single-player against AI first; online multiplayer may come later.
+- Prioritise a genuinely playable match over decorative menus.
+- Keep the game offline-first and single-player against AI initially.
+- Use original fictional teams, players, branding and presentation.
 - Use original or properly licensed models, animations, audio and other assets.
-- Never represent placeholder assets or untested code as finished gameplay.
+- Never present placeholder assets or untested code as finished gameplay.
 
-## Target platform
+## Fictional player roster
 
-- Android APK
-- Unity 6 with Universal Render Pipeline (URP)
-- C#
-
-## Core match features
-
-- Two halves, halftime, stoppage time and full-time
-- Substitutions and a tactical bench
-- Formations and tactical adjustments
-- Goals, fouls, cards, corners, throw-ins and free kicks
-- Penalties and shootouts
-- Referees and assistant referees
-- Coaches and technical areas
-- Stadium crowd, chants and match sound effects
-- Match pause, resume and settings
-
-## Gameplay systems
-
-- 11v11 formations and team shape
-- Player movement, acceleration, turning, jumping and balance
-- Passing, through balls, crosses, shooting and heading
-- Dribbling, skills, tackling and defensive pressure
-- Goalkeeper positioning, dives, catches and parries
-- Ball physics, spin, bounce and collisions
-- Teammate and opponent AI
-- Player switching and touch controls
-
-## Player identity
-
-The initial fictional player roster includes Jay, Joseph, Lameck, Scott, Einstein and Ernest. These are original game characters, not depictions of real people unless separately authorised and supplied as references.
-
-## Development milestones
-
-1. Unity project foundation, mobile rendering setup and source structure
-2. Pitch, stadium blockout, player prototypes and camera system
-3. Player controller, animation architecture and ball simulation
-4. 22-player formation system and team AI
-5. Passing, shooting, dribbling, defending and goalkeeping
-6. Match rules, referee, clock, halftime and substitutions
-7. Touch UI, tactical menus, audio and presentation
-8. Android builds, device testing, optimisation and bug fixing
-
-## Quality gate for the first playable APK
-
-The first milestone is not complete until a player can launch a match, control a team, play against AI, score, reach halftime, make substitutions, complete the second half and reach full-time.
+The original character names include Jay, Joseph, Lameck, Scott, Einstein and Ernest. These are fictional game characters, not depictions of real people unless separately authorised and supplied as references.
 
 ## Asset and licensing policy
 
-All third-party assets must have documented rights suitable for the intended use. Keep required licences and attribution with the project. Do not use unauthorised club marks, player likenesses, game assets, commentary or music.
+Do not use unauthorised club marks, player likenesses, game assets, commentary or music. Keep third-party asset licences and attribution with the project.
 
-## Status
+## Build status
 
-Early development — project foundation. No playable APK is claimed until an Android build has been produced and tested.
+An installable APK is only considered available after the Android workflow succeeds and produces the artifact. Device gameplay testing is a separate quality gate.
