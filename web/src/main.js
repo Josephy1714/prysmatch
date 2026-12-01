@@ -29,7 +29,7 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.075,metalness:.92,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:3.6,specularIntensity:1,specularColor:0xffffff});
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.16,metalness:1,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:5.5,specularIntensity:1,specularColor:0xffffff});
  const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.12,metalness:.55,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.94});
  const chrome=new THREE.MeshPhysicalMaterial({color:0xdce8ee,roughness:.105,metalness:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:2.8}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
  const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
@@ -45,7 +45,7 @@ function makeCar(color,id,length){
  rounded(g,width*.72,.37,cabLen*.88,glass,0,.96,cabZ,.12);
  rounded(g,width*.76,.1,cabLen*.48,paint,0,1.2,cabZ,.07);
  // Window pillars and chrome beltline
- for(const x of [-width*.4,width*.4]){cube(g,.065,.39,cabLen*.92,paint,x,.96,cabZ);cube(g,.022,.022,depth*.68,chrome,x,.69,0)}
+ for(const x of [-width*.4,width*.4]){cube(g,.065,.39,cabLen*.92,paint,x,.96,cabZ);cube(g,.022,.022,depth*.68,chrome,x,.69,0);rounded(g,.026,.22,depth*.7,chrome,x*1.01,.49,0,.035);rounded(g,.026,.075,depth*.56,paint,x*1.015,.34,0,.025)}
  // Front/rear fascia, grille and lamps
  rounded(g,width*.72,.15,.14,paint,0,.46,depth/2-.015,.045);
  rounded(g,width*.72,.15,.14,paint,0,.46,-depth/2+.015,.045);
@@ -426,7 +426,7 @@ addEventListener('resize',resize);document.addEventListener('visibilitychange',(
 scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
 renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
   // A real studio reflection environment is essential: metalness without an environment has almost nothing to reflect.
-  const pmrem=new THREE.PMREMGenerator(renderer);environmentTarget=pmrem.fromScene(new RoomEnvironment(),0.04);scene.environment=environmentTarget.texture;pmrem.dispose();
+  const pmrem=new THREE.PMREMGenerator(renderer);environmentTarget=pmrem.fromScene(new RoomEnvironment(),0.04);scene.environment=environmentTarget.texture;scene.environmentIntensity=1.7;pmrem.dispose();
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
 buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');setQuality(quality);refreshSoundUI();updateMenuStats();loop();
 setTimeout(()=>$('#splash')?.classList.add('splash-out'),2000);setTimeout(()=>$('#splash')?.remove(),2500);
