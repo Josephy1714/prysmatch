@@ -19,6 +19,7 @@ namespace Prysmatch.Ball
         [SerializeField, Range(0f, 1f)] private float loftedPassLift = 0.55f;
 
         public PlayerAgent CurrentOwner { get; private set; }
+        public Vector3 BallPosition => ball != null ? ball.transform.position : transform.position;
         public event System.Action<PlayerAgent> PossessionChanged;
 
         private void Update()
