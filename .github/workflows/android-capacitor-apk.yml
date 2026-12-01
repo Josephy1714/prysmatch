@@ -1,4 +1,5 @@
 name: GRIDLOCK ESCAPE Android APK
+# Rebuild after functional pause, settings and achievement systems
 on:
   push:
     branches: [games/gridlock-escape]
