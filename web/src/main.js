@@ -29,7 +29,7 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).lerp(new THREE.Color(0xffffff),.16),roughness:.055,metalness:1,clearcoat:1,clearcoatRoughness:.012,clearcoatRoughness:0.012,envMapIntensity:5.5,specularIntensity:1,specularColor:0xffffff});
+ const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).lerp(new THREE.Color(0xffffff),.16),roughness:.055,metalness:1,clearcoat:1,clearcoatRoughness:.012,envMapIntensity:5.5,specularIntensity:1,specularColor:0xffffff});
  const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.12,metalness:.55,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.8,transparent:true,opacity:.94});
  const chrome=new THREE.MeshPhysicalMaterial({color:0xf4fbff,roughness:.045,metalness:1,clearcoat:1,clearcoatRoughness:.012,envMapIntensity:4.5}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
  const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
