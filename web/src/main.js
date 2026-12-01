@@ -294,7 +294,7 @@ function animateExit(v){
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
  const straightDuration=Math.max(.48,straight*.075),turnDuration=.78,cruise=30,cruiseDuration=cruise/4.2,total=straightDuration+turnDuration+cruiseDuration;
  driveSound(dx||dz);v.tail.emissiveIntensity=1.5;
- let paused=false,horned=false,clearFrames=0,pausedAt=null,pausedMs=0;
+ let paused=false,horned=false,yielded=false,pausedAt=null,pausedMs=0;
  const routeAt=elapsed=>{
   if(elapsed<straightDuration){const t=Math.max(0,Math.min(1,elapsed/straightDuration)),ease=t*t*(3-2*t);return {pos:start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease)),tx:dx,tz:dz}}
   if(elapsed<straightDuration+turnDuration){const t=Math.max(0,Math.min(1,(elapsed-straightDuration)/turnDuration)),u=1-t,pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t)),deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));return {pos,tx:deriv.x,tz:deriv.z}}
@@ -303,27 +303,30 @@ function animateExit(v){
  const animate=now=>{
   if(v.exiting!==true)return;
   let elapsed=(now-t0-pausedMs)/1000;let desired=routeAt(elapsed);
-  // A car with an earlier road-entry order has right of way. The following car
-  // brakes before contact, sounds its horn once, waits, then follows with a safe gap.
-  const leaders=vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
+  // Earlier road entrants have right of way. A following car yields for
+  // approximately two seconds, then resumes and follows the moving leader;
+  // it never waits for the leader to disappear beyond the edge of the stage.
+  const leaders=yielded?[]:vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
   let blockedBy=null;
   for(const lead of leaders){
    const distance=desired.pos.distanceTo(lead.group.position);
-   const sameHeading=(desired.tx*lead.group.position.x+desired.tz*lead.group.position.z); // only a tie-break hint; proximity is the safety rule
    const gap=(v.len+lead.len)*.42+.72;
    if(distance<gap){blockedBy=lead;break}
   }
   if(blockedBy){
-   if(pausedAt===null)pausedAt=now;paused=true;clearFrames=0;
-   if(!horned){hornSound();horned=true;say('HORN — vehicle yielding, then following behind');}
+   if(pausedAt===null)pausedAt=now;
+   paused=true;
+   if(!horned){hornSound();horned=true;say('HORN — yielding for 2 seconds');}
+   if(now-pausedAt<2000){requestAnimationFrame(animate);return}
+   pausedMs+=now-pausedAt;pausedAt=null;paused=false;yielded=true;
+   elapsed=(now-t0-pausedMs)/1000;desired=routeAt(elapsed);
+   driveSound(dx||dz);
   }else{
    if(pausedAt!==null){pausedMs+=now-pausedAt;pausedAt=null;elapsed=(now-t0-pausedMs)/1000;desired=routeAt(elapsed)}
-   clearFrames++;
-   if(paused&&clearFrames<3){requestAnimationFrame(animate);return}
-   if(paused){paused=false;horned=false;driveSound(dx||dz)}
-   v.group.position.copy(desired.pos);v.group.rotation.y=Math.atan2(desired.tx,desired.tz);
-   const speed=Math.hypot(desired.tx,desired.tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
+   if(paused){paused=false;driveSound(dx||dz)}
   }
+  v.group.position.copy(desired.pos);v.group.rotation.y=Math.atan2(desired.tx,desired.tz);
+  const speed=Math.hypot(desired.tx,desired.tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
   if(elapsed<total||paused)requestAnimationFrame(animate);
   else{
    scene.remove(v.group);v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);
@@ -368,11 +371,11 @@ $('#sound').onclick=()=>{sfxOn=!sfxOn;$('#sound').textContent=sfxOn?'SFX ON':'SF
 $('#musicToggle').onclick=()=>stopMusic(true);
 $('#homeBtn').onclick=()=>{$('#home').classList.remove('hide')};
 $('#restart').onclick=()=>load(level);
-$('#how').onclick=()=>$('#howModal').classList.remove('hide');
+$('#how').onclick=()=>$('#howModal').classList.remove('hide');\n$('#about').onclick=()=>$('#aboutModal').classList.remove('hide');\n$('#closeAbout').onclick=()=>$('#aboutModal').classList.add('hide');
 $('#closeHow').onclick=()=>$('#howModal').classList.add('hide');
 $('#closeWin').onclick=()=>$('#win').classList.add('hide');
 addEventListener('resize',resize);
 scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
 renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
-buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');loop();
+buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');loop();\nsetTimeout(()=>$('#splash')?.classList.add('splash-out'),2000);setTimeout(()=>$('#splash')?.remove(),2500);
