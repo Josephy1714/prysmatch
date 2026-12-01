@@ -91,7 +91,7 @@ namespace Prysmatch.Ball
             foreach (PlayerAgent player in squads.SpawnedPlayers)
             {
                 if (player == null) continue;
-                float distance = (player.BallControlPoint - ball.transform.position).sqrMagnitude;
+                float distance = (player.BallControlAnchor.position - ball.transform.position).sqrMagnitude;
                 if (distance < nearestSqrDistance)
                 {
                     nearestSqrDistance = distance;
@@ -99,7 +99,7 @@ namespace Prysmatch.Ball
                 }
             }
 
-            if (nearest != null && ball.Acquire(nearest.transform))
+            if (nearest != null && ball.Acquire(nearest.BallControlAnchor))
                 SetOwner(nearest);
         }
 
