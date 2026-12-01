@@ -1,0 +1,79 @@
+using UnityEngine;
+using Prysmatch.Core;
+
+namespace Prysmatch.Players
+{
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class PlayerAgent : MonoBehaviour
+    {
+        [SerializeField] private PlayerAttributes attributes;
+        [SerializeField] private Animator animator;
+        [SerializeField] private float rotationSharpness = 12f;
+        [SerializeField] private float gravity = -22f;
+        [SerializeField] private float jumpHeight = 1.15f;
+
+        private CharacterController controller;
+        private Vector3 verticalVelocity;
+        private Vector3 planarVelocity;
+        private Vector2 moveInput;
+        private bool sprintHeld;
+
+        public TeamSide Team { get; private set; }
+        public int ShirtNumber { get; private set; }
+        public bool IsUserControlled { get; private set; }
+        public PlayerAttributes Attributes => attributes;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+        }
+
+        public void Initialise(TeamSide team, int shirtNumber, bool userControlled, PlayerAttributes playerData = null)
+        {
+            Team = team;
+            ShirtNumber = shirtNumber;
+            IsUserControlled = userControlled;
+            if (playerData != null) attributes = playerData;
+            gameObject.name = $"{team}_Player_{shirtNumber:00}";
+        }
+
+        public void SetMoveInput(Vector2 input, bool sprint)
+        {
+            moveInput = Vector2.ClampMagnitude(input, 1f);
+            sprintHeld = sprint;
+        }
+
+        public void TriggerJump()
+        {
+            if (controller.isGrounded) verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
+        private void Update()
+        {
+            float speed = attributes != null ? attributes.MoveSpeed : 5f;
+            float acceleration = attributes != null ? attributes.AccelerationRate : 12f;
+            if (sprintHeld) speed *= 1.22f;
+
+            Vector3 desired = new Vector3(moveInput.x, 0f, moveInput.y) * speed;
+            planarVelocity = Vector3.MoveTowards(planarVelocity, desired, acceleration * Time.deltaTime);
+
+            if (planarVelocity.sqrMagnitude > 0.04f)
+            {
+                Quaternion target = Quaternion.LookRotation(planarVelocity.normalized, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, target, rotationSharpness * Time.deltaTime);
+            }
+
+            if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
+            verticalVelocity.y += gravity * Time.deltaTime;
+            controller.Move((planarVelocity + Vector3.up * verticalVelocity.y) * Time.deltaTime);
+
+            if (animator != null)
+            {
+                animator.SetFloat("MoveSpeed", planarVelocity.magnitude / 7f, 0.12f, Time.deltaTime);
+                animator.SetBool("Grounded", controller.isGrounded);
+                animator.SetBool("Sprinting", sprintHeld && moveInput.sqrMagnitude > 0.1f);
+            }
+        }
+    }
+}
