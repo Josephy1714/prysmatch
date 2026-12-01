@@ -7,13 +7,13 @@ const N=6,CELL=1.9,HALF=N*CELL/2,ROAD_EXTRA=4.8;
 let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,animating=false,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null;
 const carColors=[0xc7463b,0x2464a5,0xe2a23b,0x247c68,0x7353a4,0xc9d1d2,0x293d50,0xb45b7e,0x93a34c,0xe6e0d4,0x5c7181,0x9c633e];
 const themes=[
- {name:'MIDTOWN',place:'Central Business District',sky:0x9cb7c2,fog:0x9cb7c2,ground:0x63735f,lot:0x555e62,road:0x242d34,curb:0xc6c5bb,build:[0xaaa99f,0x748d99,0x9b9b91],glass:0x284957,leaf:0x47714c,sun:0xffe2bd,intensity:3.1,night:false},
- {name:'COASTLINE',place:'Harbour Promenade',sky:0x8ec4d0,fog:0x8ec4d0,ground:0x8caa87,lot:0xc4bba5,road:0x38464a,curb:0xf0e6d2,build:[0xe6d7b9,0x82aeb0,0xd5c4a4],glass:0x2b6570,leaf:0x397b5d,sun:0xffe6bf,intensity:3.3,night:false},
- {name:'INDUSTRIAL',place:'Eastside Freight Quarter',sky:0x8999a0,fog:0x8999a0,ground:0x62655e,lot:0x666766,road:0x272b2c,curb:0xb1a89a,build:[0x776c5d,0x8b7662,0x535d62],glass:0x354c54,leaf:0x526348,sun:0xe0c4a1,intensity:2.3,night:false},
- {name:'OLD TOWN',place:'Heritage Market Square',sky:0xc5b8a0,fog:0xc5b8a0,ground:0x9b9277,lot:0xb6a88e,road:0x48443e,curb:0xe0d3b8,build:[0xc5a47b,0xa9785d,0xd1bd9a],glass:0x3d555b,leaf:0x597348,sun:0xffd6a0,intensity:2.6,night:false},
- {name:'NEON DISTRICT',place:'Downtown After Dark',sky:0x111d31,fog:0x172438,ground:0x202b30,lot:0x30383e,road:0x11191f,curb:0x56616a,build:[0x263442,0x303348,0x293b48],glass:0x16394b,leaf:0x254d42,sun:0x91b8ff,intensity:.65,night:true},
- {name:'RAIN CITY',place:'West End After Rain',sky:0x4e6673,fog:0x536975,ground:0x3c514d,lot:0x444e52,road:0x171f25,curb:0x7b8b8c,build:[0x53616b,0x657178,0x45535e],glass:0x1a3544,leaf:0x345443,sun:0xb5d0e0,intensity:1.15,night:true}
-];
+ {name:'MIDTOWN',place:'Central Business District',sky:0x78bde8,fog:0x91c9e9,ground:0x4d9a78,lot:0x69757d,road:0x202c3c,curb:0xffd166,build:[0x4d83b5,0xf1a65a,0x9a79c8],glass:0x153d59,leaf:0x26a269,sun:0xffedb5,intensity:3.8,night:false,accent:0x21d4fd},
+ {name:'COASTLINE',place:'Harbour Promenade',sky:0x49c5d8,fog:0x8ce5dc,ground:0x8bd17c,lot:0xe8d9b5,road:0x24434b,curb:0xfff0cb,build:[0xff9f68,0x3caaa5,0xf3d37a],glass:0x155b70,leaf:0x168b68,sun:0xfff1c4,intensity:3.9,night:false,accent:0x00e5c4},
+ {name:'INDUSTRIAL',place:'Eastside Freight Quarter',sky:0x657b98,fog:0x8199aa,ground:0x7c8c69,lot:0x8b8275,road:0x252b38,curb:0xffbd59,build:[0xd66b4d,0x647f91,0xc28b4d],glass:0x243e54,leaf:0x6d9b52,sun:0xffc078,intensity:3.1,night:false,accent:0xff8a3d},
+ {name:'OLD TOWN',place:'Heritage Market Square',sky:0xffc27a,fog:0xe8b98d,ground:0xa7b66d,lot:0xd8c29a,road:0x403a39,curb:0xffe5b4,build:[0xe59b65,0xc66b57,0xf0d29a],glass:0x31596a,leaf:0x4e965b,sun:0xffe1a3,intensity:3.5,night:false,accent:0xff795e},
+ {name:'NEON DISTRICT',place:'Downtown After Dark',sky:0x10152f,fog:0x1c2450,ground:0x202c42,lot:0x343d58,road:0x101522,curb:0x42e8ff,build:[0x343d72,0x513b78,0x244e68],glass:0x102c50,leaf:0x236a62,sun:0x91b8ff,intensity:1.45,night:true,accent:0xff39c8},
+ {name:'RAIN CITY',place:'West End After Rain',sky:0x314f72,fog:0x496b86,ground:0x456d69,lot:0x596c76,road:0x111e2b,curb:0x75e6e0,build:[0x486b88,0x647c94,0x4e647f],glass:0x153d59,leaf:0x3c8c69,sun:0xb5e8ff,intensity:2.0,night:true,accent:0x53f3d2}
+]
 const std=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const rounded=(parent,w,h,d,material,x=0,y=0,z=0,r=.12)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,4,r),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
@@ -112,6 +112,26 @@ function buildEnvironment(themeIndex){
   const head=new THREE.MeshStandardMaterial({color:0xffe4ad,emissive:0xffc66e,emissiveIntensity:t.night?2.1:.3});
   rounded(scene,.65,.12,.22,head,x,3.5,z,.06);
   if(t.night){const light=new THREE.PointLight(0xffd69b,.85,8);light.position.set(x,3.2,z);scene.add(light)}
+ }
+ // District signature colour: luminous edge rails, decorative paving and landmark glow.
+ const accent=std(t.accent,.32,.28);
+ for(const side of [-1,1]){
+  cube(scene, .12,.035,23,accent,side*12.15,.018,0);
+  cube(scene,23,.035,.12,accent,0,.018,side*12.15);
+ }
+ for(let i=-2;i<=2;i++){
+  const tile=new THREE.Mesh(new THREE.CircleGeometry(.17,16),new THREE.MeshBasicMaterial({color:t.accent}));
+  tile.rotation.x=-Math.PI/2;tile.position.set(i*2.3,.025,10.15);scene.add(tile);
+ }
+ if(themeIndex===1){
+  // Harbour-side palms and colourful promenade lights.
+  for(const x of [-8,-4,4,8]){tree(x,19,t,1);const glow=new THREE.PointLight(0x00e5c4,1.5,10);glow.position.set(x,3,17);scene.add(glow)}
+ }else if(themeIndex===3){
+  // Warm market lanterns.
+  for(const x of [-7,-3,3,7]){const lantern=new THREE.PointLight(0xff9b54,1.15,8);lantern.position.set(x,3,11);scene.add(lantern)}
+ }else if(themeIndex===4||themeIndex===5){
+  // Distinctive neon reflections along the outer street.
+  for(const x of [-9,-3,3,9]){const glow=new THREE.PointLight(t.accent,1.6,9);glow.position.set(x,2.2,11.5);scene.add(glow)}
  }
  // Roadside benches and bollards make the space feel inhabited
  for(const x of [-5.5,5.5]){rounded(scene,1.6,.13,.45,std(0x624a37),x,.55,10.7,.05);for(const dx of [-.6,.6])cube(scene,.08,.5,.08,std(0x303b3d),x+dx,.28,10.7)}
@@ -216,7 +236,7 @@ function exitCar(v){
  else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-12.4,.03,sideStart.z);end=new THREE.Vector3(-12.4,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
  else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,12.4);end=new THREE.Vector3(sideStart.x-turnRadius,.03,12.4);tangent=new THREE.Vector3(-1,0,0)}
  else{control=new THREE.Vector3(sideStart.x,.03,-12.4);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-12.4);tangent=new THREE.Vector3(1,0,0)}
- const cruise=4.6,turnDuration=1.15,straightDuration=Math.max(.9,straight*.13),total=straightDuration+turnDuration+cruise/4.2;
+ const cruise=27,turnDuration=1.05,straightDuration=Math.max(.9,straight*.13),cruiseDuration=cruise/5.2,total=straightDuration+turnDuration+cruiseDuration;
  setTimeout(()=>driveSound(dx||dz),260);v.tail.emissiveIntensity=1.5;
  const animate=now=>{
   const elapsed=(now-t0)/1000;let pos,tx,tz;
