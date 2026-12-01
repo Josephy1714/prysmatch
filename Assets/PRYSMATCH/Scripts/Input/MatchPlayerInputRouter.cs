@@ -25,6 +25,7 @@ namespace Prysmatch.Input
 
         private void Update()
         {
+            if (SelectedPlayer == null) SelectNearestOutfieldPlayer();
             if (SelectedPlayer == null || joystick == null) return;
 
             Vector2 raw = joystick.Value;
@@ -79,9 +80,7 @@ namespace Prysmatch.Input
             if (squads == null || ballGameplay == null) return false;
 
             PlayerAgent nearest = null;
-            Vector3 reference = ballGameplay.CurrentOwner != null
-                ? ballGameplay.CurrentOwner.transform.position
-                : ballGameplay.transform.position;
+            Vector3 reference = ballGameplay.BallPosition;
             float bestDistance = float.MaxValue;
 
             foreach (PlayerAgent player in squads.SpawnedPlayers)
