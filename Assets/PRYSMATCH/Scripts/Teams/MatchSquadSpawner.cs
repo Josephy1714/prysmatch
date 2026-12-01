@@ -128,6 +128,7 @@ namespace Prysmatch.Teams
             replacement.Initialise(side, incoming.shirtNumber, userControlled, incoming.attributes);
             replacement.SetSquadIdentity(incoming.displayName, incoming.role);
             replacement.SetFormationSlot(slot);
+            replacement.gameObject.SetActive(true);
             replacement.gameObject.name = $"{squad.TeamName}_{incoming.shirtNumber:00}_{incoming.displayName}";
 
             spawnedPlayers[listIndex] = replacement;
@@ -155,6 +156,7 @@ namespace Prysmatch.Teams
                 instance.Initialise(side, player.shirtNumber, false, player.attributes);
                 instance.SetSquadIdentity(player.displayName, player.role);
                 instance.SetFormationSlot(slot);
+                instance.gameObject.SetActive(true);
                 instance.gameObject.name = $"{squad.TeamName}_{player.shirtNumber:00}_{player.displayName}";
                 spawnedPlayers.Add(instance);
             }
