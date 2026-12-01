@@ -28,6 +28,16 @@ namespace Prysmatch.Teams
         private readonly HashSet<int> replacedAwayStarters = new HashSet<int>();
 
         public IReadOnlyList<PlayerAgent> SpawnedPlayers => spawnedPlayers;
+
+        public void ConfigureRuntime(SquadDefinition home, SquadDefinition away, PlayerAgent prefab,
+            Transform homeFormationAnchor, Transform awayFormationAnchor)
+        {
+            homeSquad = home;
+            awaySquad = away;
+            playerPrefab = prefab;
+            homeAnchor = homeFormationAnchor;
+            awayAnchor = awayFormationAnchor;
+        }
         public int HomeSubstitutionsUsed => usedHomeSubstitutes.Count;
         public int AwaySubstitutionsUsed => usedAwaySubstitutes.Count;
 
