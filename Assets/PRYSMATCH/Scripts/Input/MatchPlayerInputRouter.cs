@@ -18,6 +18,15 @@ namespace Prysmatch.Input
 
         public PlayerAgent SelectedPlayer { get; private set; }
 
+        public void ConfigureRuntime(MatchSquadSpawner runtimeSquads, VirtualJoystickState runtimeJoystick,
+            BallGameplayController runtimeBallGameplay, Transform cameraTransform)
+        {
+            squads = runtimeSquads;
+            joystick = runtimeJoystick;
+            ballGameplay = runtimeBallGameplay;
+            gameplayCamera = cameraTransform;
+        }
+
         private void Start()
         {
             SelectNearestOutfieldPlayer();
