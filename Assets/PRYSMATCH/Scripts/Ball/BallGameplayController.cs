@@ -76,6 +76,37 @@ namespace Prysmatch.Ball
             return true;
         }
 
+        public bool TryThroughPass()
+        {
+            if (CurrentOwner == null || ball == null) return false;
+            PlayerAgent receiver = FindBestTeammate(CurrentOwner, true);
+            if (receiver == null) return false;
+            Vector3 lead = receiver.transform.position + receiver.transform.forward * 5f;
+            Vector3 direction = (lead - ball.transform.position).normalized;
+            ReleaseOwner();
+            ball.Kick(direction, passPower * 0.88f, 0.22f);
+            return true;
+        }
+
+        public bool TryTackle(PlayerAgent tackler)
+        {
+            if (tackler == null || ball == null || CurrentOwner == null ||
+                CurrentOwner.Team == tackler.Team) return false;
+            float distance = Vector3.Distance(tackler.transform.position, CurrentOwner.transform.position);
+            if (distance > 2.1f) return false;
+
+            int defending = tackler.Attributes != null ? tackler.Attributes.defending : 55;
+            int balance = CurrentOwner.Attributes != null ? CurrentOwner.Attributes.balance : 55;
+            float successChance = Mathf.Clamp(0.42f + (defending - balance) * 0.006f, 0.18f, 0.78f);
+            if (Random.value > successChance) return false;
+
+            ball.Release();
+            ball.ResetBall(tackler.BallControlAnchor.position);
+            if (!ball.Acquire(tackler.BallControlAnchor)) return false;
+            SetOwner(tackler);
+            return true;
+        }
+
         public bool TryShoot()
         {
             if (CurrentOwner == null || ball == null) return false;
@@ -123,7 +154,7 @@ namespace Prysmatch.Ball
                 SetOwner(nearest);
         }
 
-        private PlayerAgent FindBestTeammate(PlayerAgent passer)
+        private PlayerAgent FindBestTeammate(PlayerAgent passer, bool prioritiseForwardRun = false)
         {
             PlayerAgent best = null;
             float bestScore = float.MinValue;
@@ -138,7 +169,8 @@ namespace Prysmatch.Ball
                 if (distance < 2f || distance > 32f) continue;
 
                 float forwardScore = Vector3.Dot(passer.Forward, offset.normalized);
-                float score = forwardScore * 18f - distance * 0.22f;
+                float score = forwardScore * (prioritiseForwardRun ? 26f : 18f) - distance * 0.22f;
+                if (prioritiseForwardRun && offset.magnitude < 5f) score -= 12f;
                 if (score > bestScore)
                 {
                     bestScore = score;
