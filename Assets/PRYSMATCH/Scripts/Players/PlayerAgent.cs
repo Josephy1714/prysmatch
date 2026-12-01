@@ -23,6 +23,7 @@ namespace Prysmatch.Players
         public bool IsUserControlled { get; private set; }
         public string DisplayName { get; private set; }
         public PlayerRole Role { get; private set; }
+        public int FormationSlot { get; private set; }
         public PlayerAttributes Attributes => attributes;
 
         private void Awake()
@@ -38,6 +39,11 @@ namespace Prysmatch.Players
             IsUserControlled = userControlled;
             if (playerData != null) attributes = playerData;
             gameObject.name = $"{team}_Player_{shirtNumber:00}";
+        }
+
+        public void SetFormationSlot(int slot)
+        {
+            FormationSlot = Mathf.Clamp(slot, 0, 10);
         }
 
         public void SetSquadIdentity(string displayName, PlayerRole role)
