@@ -18,6 +18,14 @@ namespace Prysmatch.Teams
         [SerializeField, Min(0.1f)] private float arrivalDistance = 1.1f;
 
         private float nextDecisionTime;
+
+        public void ConfigureRuntime(TeamSide side, MatchSquadSpawner spawner, Transform anchor, Transform matchBall)
+        {
+            team = side;
+            squadSpawner = spawner;
+            formationAnchor = anchor;
+            ball = matchBall;
+        }
         private PlayerAgent pressingPlayer;
 
         private void Update()
