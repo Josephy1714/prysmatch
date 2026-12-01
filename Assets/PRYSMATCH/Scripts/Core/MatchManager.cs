@@ -59,6 +59,11 @@ namespace Prysmatch.Core
             MatchEvent?.Invoke(MatchEventType.KickOff);
         }
 
+        public void NotifyMatchEvent(MatchEventType matchEvent)
+        {
+            MatchEvent?.Invoke(matchEvent);
+        }
+
         public void RegisterGoal(TeamSide scoringTeam)
         {
             if (Phase != MatchPhase.FirstHalf && Phase != MatchPhase.SecondHalf) return;
