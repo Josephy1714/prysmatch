@@ -371,11 +371,13 @@ $('#sound').onclick=()=>{sfxOn=!sfxOn;$('#sound').textContent=sfxOn?'SFX ON':'SF
 $('#musicToggle').onclick=()=>stopMusic(true);
 $('#homeBtn').onclick=()=>{$('#home').classList.remove('hide')};
 $('#restart').onclick=()=>load(level);
-$('#how').onclick=()=>$('#howModal').classList.remove('hide');\n$('#about').onclick=()=>$('#aboutModal').classList.remove('hide');\n$('#closeAbout').onclick=()=>$('#aboutModal').classList.add('hide');
+$('#how').onclick=()=>$('#howModal').classList.remove('hide');
+$('#about').onclick=()=>$('#aboutModal').classList.remove('hide');\n$('#closeAbout').onclick=()=>$('#aboutModal').classList.add('hide');
 $('#closeHow').onclick=()=>$('#howModal').classList.add('hide');
 $('#closeWin').onclick=()=>$('#win').classList.add('hide');
 addEventListener('resize',resize);
 scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
 renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
-buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');loop();\nsetTimeout(()=>$('#splash')?.classList.add('splash-out'),2000);setTimeout(()=>$('#splash')?.remove(),2500);
+buildEnvironment(0);spawnLevel(1);renderer.domElement.addEventListener('pointerdown',pick,{passive:true});$('#home').classList.remove('hide');loop();
+setTimeout(()=>$('#splash')?.classList.add('splash-out'),2000);setTimeout(()=>$('#splash')?.remove(),2500);
