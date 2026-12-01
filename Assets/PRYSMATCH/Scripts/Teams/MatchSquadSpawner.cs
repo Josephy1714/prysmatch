@@ -22,8 +22,6 @@ namespace Prysmatch.Teams
         [SerializeField] private Transform awayAnchor;
 
         [Header("Formation")]
-        [SerializeField] private float pitchHalfLength = 52.5f;
-
         private readonly List<PlayerAgent> spawnedPlayers = new List<PlayerAgent>(22);
 
         public IReadOnlyList<PlayerAgent> SpawnedPlayers => spawnedPlayers;
@@ -106,11 +104,6 @@ namespace Prysmatch.Teams
                 if (spawnedPlayers[i] != null) Destroy(spawnedPlayers[i].gameObject);
             }
             spawnedPlayers.Clear();
-        }
-
-        private void OnValidate()
-        {
-            pitchHalfLength = Mathf.Max(35f, pitchHalfLength);
         }
     }
 }
