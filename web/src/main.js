@@ -9,10 +9,10 @@ const savedSettings=(()=>{try{return JSON.parse(localStorage.gridlockSettings||'
 sfxOn=savedSettings.sfxOn!==false;hapticsOn=savedSettings.hapticsOn!==false;ambienceVolume=Number.isFinite(savedSettings.ambienceVolume)?savedSettings.ambienceVolume:.55;quality=['low','medium','high'].includes(savedSettings.quality)?savedSettings.quality:'high';
 function saveSettings(){localStorage.gridlockSettings=JSON.stringify({sfxOn,hapticsOn,ambienceVolume,quality})}
 function vibrate(pattern=12){if(hapticsOn&&navigator.vibrate)navigator.vibrate(pattern)}
-function setQuality(value){quality=value;if(renderer)renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='high'?1.35:quality==='medium'?1:0.72));saveSettings();say('Graphics set to '+quality.toUpperCase())}
+function setQuality(value){quality=value;if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='high'?1.35:quality==='medium'?1:0.72));renderer.setSize(innerWidth,innerHeight)}saveSettings();say('Graphics set to '+quality.toUpperCase())}
 function refreshSoundUI(){const b=$('#sound');if(b)b.textContent=sfxOn?'SFX ON':'SFX OFF';const s=$('#settingSfx');if(s)s.checked=sfxOn;const h=$('#settingHaptics');if(h)h.checked=hapticsOn;const v=$('#ambienceVolume');if(v)v.value=String(ambienceVolume);const q=$('#qualitySelect');if(q)q.value=quality}
-function achievementList(){const n=+localStorage.gridlockCompleted||0;return [{name:'FIRST ESCAPE',desc:'Clear your first stage',ok:n>=1},{name:'CITY EXPLORER',desc:'Clear all six districts',ok:n>=6},{name:'TRAFFIC VETERAN',desc:'Clear 15 stages',ok:n>=15},{name:'GRIDLOCK MASTER',desc:'Clear all 30 stages',ok:n>=30}]}
-function updateMenuStats(){const done=+localStorage.gridlockCompleted||0,best=+localStorage.gridlockBestStage||1;const p=$('#menuProgress');if(p)p.textContent=done+' / 30 STAGES CLEARED';const b=$('#continue');if(b)b.textContent=done?'CONTINUE — STAGE '+String(Math.min(30,best)).padStart(2,'0'):'START ENGINE';const ac=$('#achievementCount');if(ac)ac.textContent=achievementList().filter(x=>x.ok).length+' / 4';}
+function achievementList(){let cleared=[];try{cleared=JSON.parse(localStorage.gridlockClearedStages||'[]')}catch{}const n=cleared.length;return [{name:'FIRST ESCAPE',desc:'Clear your first stage',ok:n>=1},{name:'CITY EXPLORER',desc:'Clear all six districts',ok:n>=6},{name:'TRAFFIC VETERAN',desc:'Clear 15 stages',ok:n>=15},{name:'GRIDLOCK MASTER',desc:'Clear all 30 stages',ok:n>=30}]}
+function updateMenuStats(){let cleared=[];try{cleared=JSON.parse(localStorage.gridlockClearedStages||'[]')}catch{}const done=cleared.length,best=+localStorage.gridlockBestStage||1;const p=$('#menuProgress');if(p)p.textContent=done+' / 30 STAGES CLEARED';const b=$('#continue');if(b)b.textContent=done?'CONTINUE — STAGE '+String(Math.min(30,best)).padStart(2,'0'):'START ENGINE';const ac=$('#achievementCount');if(ac)ac.textContent=achievementList().filter(x=>x.ok).length+' / 4';}
 const carColors=[0xc7463b,0x2464a5,0xe2a23b,0x247c68,0x7353a4,0xc9d1d2,0x293d50,0xb45b7e,0x93a34c,0xe6e0d4,0x5c7181,0x9c633e];
 const themes=[
  {name:'MIDTOWN',place:'Central Business District',sky:0x78bde8,fog:0x91c9e9,ground:0x4d9a78,lot:0x69757d,road:0x202c3c,curb:0xffd166,build:[0x4d83b5,0xf1a65a,0x9a79c8],glass:0x153d59,leaf:0x26a269,sun:0xffedb5,intensity:3.8,night:false,accent:0x21d4fd},
@@ -348,7 +348,7 @@ function animateExit(v){
 function winLevel(){
  const c=audio();[523.25,659.25,783.99].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime+i*.14);g.gain.linearRampToValueAtTime(.045,c.currentTime+i*.14+.03);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+i*.14+.42);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.14);o.stop(c.currentTime+i*.14+.45)});
  $('#winTitle').textContent='DISTRICT CLEARED';$('#winText').textContent='You freed '+vehicles.length+' vehicles in '+moves+' moves.';$('#win').classList.remove('hide');
- localStorage.gridlockProgress=Math.max(+localStorage.gridlockProgress||1,level+1);localStorage.gridlockCompleted=(+localStorage.gridlockCompleted||0)+1;localStorage.gridlockBestStage=Math.max(+localStorage.gridlockBestStage||1,Math.min(30,level+1));localStorage.gridlockTotalMoves=(+localStorage.gridlockTotalMoves||0)+moves;updateMenuStats();
+ localStorage.gridlockProgress=Math.max(+localStorage.gridlockProgress||1,level+1);let cleared=[];try{cleared=JSON.parse(localStorage.gridlockClearedStages||'[]')}catch{}if(!cleared.includes(level))cleared.push(level);localStorage.gridlockClearedStages=JSON.stringify(cleared);localStorage.gridlockCompleted=cleared.length;localStorage.gridlockBestStage=Math.max(+localStorage.gridlockBestStage||1,Math.min(30,level+1));localStorage.gridlockTotalMoves=(+localStorage.gridlockTotalMoves||0)+moves;updateMenuStats();
 }
 function load(n){gamePaused=false;$('#pauseModal').classList.add('hide');$('#restartConfirm').classList.add('hide');$('#win').classList.add('hide');level=n;moves=0;escaped=0;activeAnimations=0;exitQueue=[];roadTrafficBusy=false;$('#home').classList.add('hide');const themeIndex=Math.floor((n-1)/5)%themes.length;buildEnvironment(themeIndex);spawnLevel(n);stopMusic();startAmbience(themeIndex);refreshSoundUI();}
 function resize(){
@@ -362,7 +362,7 @@ function pick(e){
  for(const hit of hits){let o=hit.object;while(o&&o.userData.vehicle===undefined)o=o.parent;if(o&&o.userData.vehicle!==undefined){id=o.userData.vehicle;break}}
  if(gamePaused||id===null)return;const v=vehicles.find(x=>x.id===id);if(!v||v.exiting||v.moving)return;
  const blocker=firstBlocker(v);
- if(blocker){if(v.jammed){hornSound();blockedSound();say('STILL BLOCKED — remove vehicle '+(blocker.id+1)+' first');return}bumpIntoBlocker(v,blocker);return}
+ if(blocker){vibrate(18);if(v.jammed){hornSound();blockedSound();say('STILL BLOCKED — remove vehicle '+(blocker.id+1)+' first');return}bumpIntoBlocker(v,blocker);return}
  queueExit(v);
 }
 function makeLevelPicker(){
@@ -373,27 +373,27 @@ function makeLevelPicker(){
 function loop(){requestAnimationFrame(loop);renderer.render(scene,camera)}
 function openPause(){if(gamePaused)return;gamePaused=true;$('#pauseModal').classList.remove('hide');vibrate(18)}
 function closePause(){if(!gamePaused)return;gamePaused=false;$('#pauseModal').classList.add('hide');vibrate(10)}
-function showRestartConfirm(){if(gamePaused)closePause();$('#restartConfirm').classList.remove('hide')}
+function showRestartConfirm(){gamePaused=true;$('#pauseModal').classList.add('hide');$('#restartConfirm').classList.remove('hide')}
 function showAchievements(){const list=achievementList();$('#achievementList').innerHTML=list.map(a=>'<div class="achievement '+(a.ok?'unlocked':'locked')+'"><b>'+(a.ok?'✓ ':'◇ ')+a.name+'</b><small>'+a.desc+'</small></div>').join('');$('#achievementsModal').classList.remove('hide')}
-$('#play').onclick=()=>load(Math.min(30,+localStorage.gridlockProgress||1));$('#continue').onclick=()=>load(Math.min(30,+localStorage.gridlockProgress||1));
-$('#pauseBtn').onclick=openPause;$('#resumeBtn').onclick=closePause;$('#pauseRestart').onclick=showRestartConfirm;$('#pauseSettings').onclick=()=>{closePause();$('#settingsModal').classList.remove('hide')};$('#pauseMenu').onclick=()=>{closePause();stopAmbience();$('#home').classList.remove('hide')};
-$('#settingsBtn').onclick=()=>{$('#settingsModal').classList.remove('hide');refreshSoundUI()};$('#settingsBtnMenu').onclick=()=>{$('#settingsModal').classList.remove('hide');refreshSoundUI()};$('#closeSettings').onclick=()=>$('#settingsModal').classList.add('hide');
+$('#continue').onclick=()=>load(Math.min(30,+localStorage.gridlockProgress||1));
+$('#pauseBtn').onclick=openPause;$('#resumeBtn').onclick=closePause;$('#pauseRestart').onclick=showRestartConfirm;$('#pauseSettings').onclick=()=>{$('#pauseModal').classList.add('hide');gamePaused=true;$('#settingsModal').classList.remove('hide')};$('#pauseMenu').onclick=()=>{closePause();stopAmbience();$('#home').classList.remove('hide')};
+$('#settingsBtn').onclick=()=>{$('#settingsModal').classList.remove('hide');refreshSoundUI()};$('#settingsBtnMenu').onclick=()=>{$('#settingsModal').classList.remove('hide');refreshSoundUI()};$('#closeSettings').onclick=()=>{$('#settingsModal').classList.add('hide');if(gamePaused)$('#pauseModal').classList.remove('hide')};
 $('#settingSfx').onchange=e=>{sfxOn=e.target.checked;saveSettings();if(sfxOn){audio();startAmbience(Math.floor((level-1)/5)%themes.length)}else stopAmbience();refreshSoundUI()};$('#settingHaptics').onchange=e=>{hapticsOn=e.target.checked;saveSettings();vibrate(18)};
 $('#ambienceVolume').oninput=e=>{ambienceVolume=+e.target.value;if(ambienceNode)ambienceNode.gain.value=.17*ambienceVolume;saveSettings()};$('#qualitySelect').onchange=e=>setQuality(e.target.value);
-$('#resetProgress').onclick=()=>$('#resetConfirm').classList.remove('hide');$('#cancelReset').onclick=()=>$('#resetConfirm').classList.add('hide');$('#confirmReset').onclick=()=>{['gridlockProgress','gridlockCompleted','gridlockBestStage','gridlockTotalMoves'].forEach(k=>localStorage.removeItem(k));$('#resetConfirm').classList.add('hide');updateMenuStats();makeLevelPicker();say('Progress reset')};
-$('#achievementsBtn').onclick=showAchievements;$('#closeAchievements').onclick=()=>$('#achievementsModal').classList.add('hide');$('#confirmRestart').onclick=()=>{const n=level;$('#restartConfirm').classList.add('hide');load(n)};$('#cancelRestart').onclick=()=>$('#restartConfirm').classList.add('hide');
+$('#resetProgress').onclick=()=>$('#resetConfirm').classList.remove('hide');$('#cancelReset').onclick=()=>$('#resetConfirm').classList.add('hide');$('#confirmReset').onclick=()=>{['gridlockProgress','gridlockCompleted','gridlockBestStage','gridlockTotalMoves','gridlockClearedStages'].forEach(k=>localStorage.removeItem(k));$('#resetConfirm').classList.add('hide');updateMenuStats();makeLevelPicker();say('Progress reset')};
+$('#achievementsBtn').onclick=showAchievements;$('#closeAchievements').onclick=()=>$('#achievementsModal').classList.add('hide');$('#confirmRestart').onclick=()=>{const n=level;$('#restartConfirm').classList.add('hide');load(n)};$('#cancelRestart').onclick=()=>{$('#restartConfirm').classList.add('hide');gamePaused=false};
 $('#next').onclick=()=>load(level===30?1:level+1);
 $('#levelsBtn').onclick=makeLevelPicker;
 $('#closeLevels').onclick=()=>$('#levels').classList.add('hide');
 $('#sound').onclick=()=>{sfxOn=!sfxOn;saveSettings();if(sfxOn){audio();startAmbience(Math.floor((level-1)/5)%themes.length)}else stopAmbience();refreshSoundUI()};
 $('#musicToggle').onclick=()=>stopMusic(true);
-$('#homeBtn').onclick=()=>{$('#home').classList.remove('hide');stopAmbience()};$('#restart').onclick=showRestartConfirm;
+$('#homeBtn').onclick=()=>{gamePaused=true;$('#home').classList.remove('hide');stopAmbience()};$('#restart').onclick=showRestartConfirm;
 $('#how').onclick=()=>$('#howModal').classList.remove('hide');
 $('#about').onclick=()=>$('#aboutModal').classList.remove('hide');
 $('#closeAbout').onclick=()=>$('#aboutModal').classList.add('hide');
 $('#closeHow').onclick=()=>$('#howModal').classList.add('hide');
 $('#closeWin').onclick=()=>$('#win').classList.add('hide');
-addEventListener('resize',resize);
+addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#home').classList.contains('hide')&&!gamePaused)openPause()});
 scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,15,-15,.1,120);camera.position.set(0,30,18);camera.lookAt(0,0,0);
 renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();resize();
