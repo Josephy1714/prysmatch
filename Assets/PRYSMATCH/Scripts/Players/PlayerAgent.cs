@@ -21,6 +21,8 @@ namespace Prysmatch.Players
         public TeamSide Team { get; private set; }
         public int ShirtNumber { get; private set; }
         public bool IsUserControlled { get; private set; }
+        public string DisplayName { get; private set; }
+        public PlayerRole Role { get; private set; }
         public PlayerAttributes Attributes => attributes;
 
         private void Awake()
@@ -36,6 +38,12 @@ namespace Prysmatch.Players
             IsUserControlled = userControlled;
             if (playerData != null) attributes = playerData;
             gameObject.name = $"{team}_Player_{shirtNumber:00}";
+        }
+
+        public void SetSquadIdentity(string displayName, PlayerRole role)
+        {
+            DisplayName = string.IsNullOrWhiteSpace(displayName) ? gameObject.name : displayName;
+            Role = role;
         }
 
         public void SetMoveInput(Vector2 input, bool sprint)
