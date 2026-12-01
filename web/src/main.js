@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const $=s=>document.querySelector(s), root=$('#world'), toast=$('#toast');
 const N=6,CELL=1.9,HALF=N*CELL/2,ROAD_EXTRA=4.8;
-let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null,ambienceTimer=null,activeAnimations=0;
+let scene,camera,renderer,clock,raycaster,mouse,vehicles=[],occupancy=[],level=1,moves=0,escaped=0,audioCtx=null,sfxOn=true,musicOn=false,ambienceNode=null,ambienceTimer=null,activeAnimations=0,exitQueue=[],roadTrafficBusy=false;
 const carColors=[0xc7463b,0x2464a5,0xe2a23b,0x247c68,0x7353a4,0xc9d1d2,0x293d50,0xb45b7e,0x93a34c,0xe6e0d4,0x5c7181,0x9c633e];
 const themes=[
  {name:'MIDTOWN',place:'Central Business District',sky:0x78bde8,fog:0x91c9e9,ground:0x4d9a78,lot:0x69757d,road:0x202c3c,curb:0xffd166,build:[0x4d83b5,0xf1a65a,0x9a79c8],glass:0x153d59,leaf:0x26a269,sun:0xffedb5,intensity:3.8,night:false,accent:0x21d4fd},
@@ -20,9 +20,9 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.27,metalness:.48,clearcoat:1,clearcoatRoughness:.16});
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.2,metalness:.82,clearcoat:1,clearcoatRoughness:.1});
  const dark=std(0x11181c,.8), glass=new THREE.MeshPhysicalMaterial({color:0x183744,roughness:.16,metalness:.38,clearcoat:1,transparent:true,opacity:.94});
- const chrome=std(0xb7c4c8,.23,.85),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
+ const chrome=new THREE.MeshPhysicalMaterial({color:0xb7c4c8,roughness:.16,metalness:1,clearcoat:1}),lamp=new THREE.MeshStandardMaterial({color:0xffe9bd,emissive:0xffd58b,emissiveIntensity:.45});
  const tail=new THREE.MeshStandardMaterial({color:0x8c171b,emissive:0xe32128,emissiveIntensity:.5});
  const depth=length*CELL*.72,width=1.26,bodyY=.48;
  rounded(g,width,bodyY,depth,paint,0,.5,0,.17);
@@ -244,6 +244,7 @@ function driveSound(dir){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.052,now+.24);gain.gain.setValueAtTime(.043,now+1.0);gain.gain.exponentialRampToValueAtTime(.0001,now+2.5);
  pan.pan.value=dir*.22;motor.connect(filter);harm.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(c.destination);motor.start(now);harm.start(now);motor.stop(now+2.55);harm.stop(now+2.55);
  const roll=c.createBufferSource();roll.buffer=noiseBuffer(c,2.1);const rf=c.createBiquadFilter(),rg=c.createGain();rf.type='bandpass';rf.frequency.value=720;rf.Q.value=.45;rg.gain.setValueAtTime(.0001,now);rg.gain.linearRampToValueAtTime(.009,now+.5);rg.gain.exponentialRampToValueAtTime(.0001,now+2.1);roll.connect(rf);rf.connect(rg);rg.connect(pan);roll.start(now)}
+function hornSound(){if(!sfxOn)return;const c=audio(),now=c.currentTime,master=c.createGain();master.gain.setValueAtTime(.0001,now);master.gain.linearRampToValueAtTime(.16,now+.025);master.gain.setValueAtTime(.13,now+.24);master.gain.exponentialRampToValueAtTime(.0001,now+.52);master.connect(c.destination);for(const [freq,detune] of [[418,-5],[497,4]]){const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();o.type='square';o.frequency.value=freq;o.detune.value=detune;filter.type='lowpass';filter.frequency.value=1450;g.gain.value=.19;o.connect(filter);filter.connect(g);g.connect(master);o.start(now);o.stop(now+.54)}}
 function blockedSound(){if(!sfxOn)return;const c=audio(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(155,c.currentTime);o.frequency.exponentialRampToValueAtTime(95,c.currentTime+.16);g.gain.setValueAtTime(.04,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.2);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.22)}
 function stopAmbience(){if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null}if(ambienceNode){try{ambienceNode.disconnect()}catch{}ambienceNode=null}}
 function startAmbience(themeIndex){stopAmbience();if(!sfxOn)return;const c=audio(),master=c.createGain();master.gain.value=.17;master.connect(c.destination);ambienceNode=master;const noise=c.createBufferSource();noise.buffer=noiseBuffer(c,2);noise.loop=true;const filter=c.createBiquadFilter(),gain=c.createGain();filter.type='lowpass';gain.gain.value=themeIndex===1?.28:themeIndex===5?.22:themeIndex===2?.1:themeIndex===4?.06:.035;filter.frequency.value=themeIndex===1?460:themeIndex===5?1050:themeIndex===2?260:themeIndex===4?800:550;noise.connect(filter);filter.connect(gain);gain.connect(master);noise.start();if(themeIndex===2||themeIndex===4){const hum=c.createOscillator(),hg=c.createGain();hum.type='sawtooth';hum.frequency.value=themeIndex===2?48:72;hg.gain.value=.018;hum.connect(hg);hg.connect(master);hum.start()}const chirp=()=>{if(!ambienceNode||!sfxOn)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime,base=themeIndex===1?1500:themeIndex===3?1250:1750;o.type='sine';o.frequency.setValueAtTime(base+Math.random()*500,t);o.frequency.exponentialRampToValueAtTime(base*.72,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(themeIndex===1?.018:.012,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+.23)};if([0,1,3].includes(themeIndex)){chirp();ambienceTimer=setInterval(()=>{chirp();if(themeIndex===1&&Math.random()>.45)setTimeout(chirp,260)},themeIndex===1?1450:2200)}}
@@ -253,10 +254,10 @@ function collisionSound(){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  const thump=c.createOscillator(),tg=c.createGain();thump.type='sine';thump.frequency.setValueAtTime(78,now);thump.frequency.exponentialRampToValueAtTime(38,now+.16);tg.gain.setValueAtTime(.09,now);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(c.destination);thump.start(now);thump.stop(now+.2)}
 function firstBlocker(v){for(const [r,c] of pathList(v)){const id=occupancy[r][c];if(id!==-1&&id!==v.id)return vehicles.find(x=>x.id===id)}return null}
 function bumpIntoBlocker(v,blocker){
- if(v.moving||v.jammed)return;v.moving=true;moves++;$('#moves').textContent=moves;engineStart();
+ if(v.moving||v.jammed)return;v.moving=true;moves++;$('#moves').textContent=moves;hornSound();engineStart();
  const ownFront=v.orient==='h'?v.start+(v.dir>0?v.len-1:0):v.start+(v.dir>0?v.len-1:0);
  const blockerCell=v.orient==='h'?blocker.cells.find(([r,c])=>r===v.lane&&((c-v.start)*v.dir>0)):blocker.cells.find(([r,c])=>c===v.lane&&((r-v.start)*v.dir>0));
- if(!blockerCell){animating=false;return}
+ if(!blockerCell){v.moving=false;return}
  const blockerIndex=v.orient==='h'?blockerCell[1]:blockerCell[0];
  const gap=Math.abs(blockerIndex-ownFront);
  const travel=Math.max(.28,(gap-.72)*CELL);
@@ -268,8 +269,21 @@ function bumpIntoBlocker(v,blocker){
   if(t<1)requestAnimationFrame(animate);else{v.jammed=true;v.jammedBlocker=blocker.id;v.moving=false;collisionSound();say('COLLISION — '+(blocker.id+1)+' is blocking your way. Clear another car first.')}
  };requestAnimationFrame(animate)
 }
-function exitCar(v){
- if(v.moving||v.exiting)return;v.moving=true;activeAnimations++;moves++;$('#moves').textContent=moves;engineStart();
+function queueExit(v){
+ if(v.moving||v.exiting)return;
+ v.moving=true;v.queued=true;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
+ moves++;escaped++;$('#moves').textContent=moves;$('#escaped').textContent=escaped;
+ $('#left').textContent=vehicles.filter(x=>!x.exiting&&!x.queued).length;
+ exitQueue.push(v);
+ if(roadTrafficBusy||exitQueue.length>1){hornSound();say('TRAFFIC QUEUE — waiting for the car ahead');}
+ processExitQueue();
+}
+function processExitQueue(){
+ if(roadTrafficBusy||!exitQueue.length)return;
+ const next=exitQueue.shift();roadTrafficBusy=true;next.queued=false;animateExit(next);
+}
+function animateExit(v){
+ if(v.exiting)return;v.moving=true;activeAnimations++;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
  const start=v.group.position.clone(),axis=v.orient==='h'?'x':'z',edge=(dir>0?3:-3)*CELL,coord=axis==='x'?start.x:start.z;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
  const straight=Math.max(0,Math.abs(edge-coord)+ROAD_EXTRA),t0=performance.now();
@@ -282,16 +296,17 @@ function exitCar(v){
  else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,11.6);end=new THREE.Vector3(sideStart.x-turnRadius,.03,11.6);tangent=new THREE.Vector3(-1,0,0)}
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
  const cruise=30,turnDuration=.78,straightDuration=Math.max(.48,straight*.075),cruiseDuration=cruise/10,total=straightDuration+turnDuration+cruiseDuration;
- driveSound(dx||dz);v.tail.emissiveIntensity=1.5;escaped++;$('#escaped').textContent=escaped;$('#left').textContent=vehicles.filter(x=>!x.exiting&&!x.moving).length;
+ driveSound(dx||dz);v.tail.emissiveIntensity=1.5;let releasedFollowingCar=false;
  const animate=now=>{
   const elapsed=(now-t0)/1000;let pos,tx,tz;
+  if(!releasedFollowingCar&&elapsed>=straightDuration+turnDuration+1.65){releasedFollowingCar=true;roadTrafficBusy=false;processExitQueue();}
   if(elapsed<straightDuration){const t=Math.min(1,elapsed/straightDuration),ease=t*t*(3-2*t);pos=start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease));tx=dx;tz=dz}
   else if(elapsed<straightDuration+turnDuration){const t=Math.min(1,(elapsed-straightDuration)/turnDuration),u=1-t;pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t));const deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));tx=deriv.x;tz=deriv.z}
   else{const t=Math.min(1,(elapsed-straightDuration-turnDuration)/(cruise/4.2));pos=end.clone().add(tangent.clone().multiplyScalar(cruise*t));tx=tangent.x;tz=tangent.z}
   v.group.position.copy(pos);v.group.rotation.y=Math.atan2(tx,tz);
   const speed=Math.hypot(tx,tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
   if(elapsed<total)requestAnimationFrame(animate);else{
-   scene.remove(v.group);v.exiting=true;v.moving=false;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);activeAnimations=Math.max(0,activeAnimations-1);$('#left').textContent=vehicles.filter(x=>!x.exiting).length;if(escaped===vehicles.length&&activeAnimations===0)winLevel();
+   scene.remove(v.group);v.exiting=true;v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);$('#left').textContent=vehicles.filter(x=>!x.exiting).length;if(!releasedFollowingCar){roadTrafficBusy=false;processExitQueue()}if(escaped===vehicles.length&&activeAnimations===0&&exitQueue.length===0&&!roadTrafficBusy)winLevel();
   }
  };requestAnimationFrame(animate)
 }
@@ -301,7 +316,7 @@ function winLevel(){
  localStorage.gridlockProgress=Math.max(+localStorage.gridlockProgress||1,level+1);
 }
 function load(n){
- level=n;moves=0;escaped=0;activeAnimations=0;$('#win').classList.add('hide');$('#home').classList.add('hide');const themeIndex=Math.floor((n-1)/5)%themes.length;buildEnvironment(themeIndex);spawnLevel(n);stopMusic();startAmbience(themeIndex);
+ level=n;moves=0;escaped=0;activeAnimations=0;exitQueue=[];roadTrafficBusy=false;$('#win').classList.add('hide');$('#home').classList.add('hide');const themeIndex=Math.floor((n-1)/5)%themes.length;buildEnvironment(themeIndex);spawnLevel(n);stopMusic();startAmbience(themeIndex);
 }
 function resize(){
  const aspect=innerWidth/innerHeight,base=N*CELL+1.45,viewW=base*Math.max(1,aspect),viewH=viewW/aspect;
@@ -314,8 +329,8 @@ function pick(e){
  for(const hit of hits){let o=hit.object;while(o&&o.userData.vehicle===undefined)o=o.parent;if(o&&o.userData.vehicle!==undefined){id=o.userData.vehicle;break}}
  if(id===null)return;const v=vehicles.find(x=>x.id===id);if(!v||v.exiting||v.moving)return;
  const blocker=firstBlocker(v);
- if(blocker){if(v.jammed){blockedSound();say('STILL BLOCKED — remove vehicle '+(blocker.id+1)+' first');return}bumpIntoBlocker(v,blocker);return}
- exitCar(v);
+ if(blocker){if(v.jammed){hornSound();blockedSound();say('STILL BLOCKED — remove vehicle '+(blocker.id+1)+' first');return}bumpIntoBlocker(v,blocker);return}
+ queueExit(v);
 }
 function makeLevelPicker(){
  const g=$('#levelGrid');g.innerHTML='';
