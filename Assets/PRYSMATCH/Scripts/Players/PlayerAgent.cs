@@ -17,6 +17,7 @@ namespace Prysmatch.Players
         private Vector3 planarVelocity;
         private Vector2 moveInput;
         private bool sprintHeld;
+        private Transform ballControlAnchor;
 
         public TeamSide Team { get; private set; }
         public int ShirtNumber { get; private set; }
@@ -26,12 +27,19 @@ namespace Prysmatch.Players
         public int FormationSlot { get; private set; }
         public PlayerAttributes Attributes => attributes;
         public Vector3 Forward => transform.forward;
-        public Vector3 BallControlPoint => transform.TransformPoint(new Vector3(0f, 0.55f, 0.9f));
+        public Transform BallControlAnchor => ballControlAnchor;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (ballControlAnchor == null)
+            {
+                GameObject anchor = new GameObject("BallControlAnchor");
+                ballControlAnchor = anchor.transform;
+                ballControlAnchor.SetParent(transform, false);
+                ballControlAnchor.localPosition = new Vector3(0f, 0.55f, 0.9f);
+            }
         }
 
         public void Initialise(TeamSide team, int shirtNumber, bool userControlled, PlayerAttributes playerData = null)
