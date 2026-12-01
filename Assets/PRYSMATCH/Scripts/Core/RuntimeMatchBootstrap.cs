@@ -57,9 +57,9 @@ namespace Prysmatch
                 new Vector3(0f, 1.1f, 51.5f));
 
             TeamTacticalBrain homeAI = new GameObject("HomeTeamAI").AddComponent<TeamTacticalBrain>();
-            homeAI.ConfigureRuntime(TeamSide.Home, squads, homeAnchor, ball.transform);
+            homeAI.ConfigureRuntime(TeamSide.Home, squads, homeAnchor, ball.transform, ballGame, awayGoal);
             TeamTacticalBrain awayAI = new GameObject("AwayTeamAI").AddComponent<TeamTacticalBrain>();
-            awayAI.ConfigureRuntime(TeamSide.Away, squads, awayAnchor, ball.transform);
+            awayAI.ConfigureRuntime(TeamSide.Away, squads, awayAnchor, ball.transform, ballGame, homeGoal);
 
             Camera camera = CreateCamera();
             VirtualJoystickState joystick = new GameObject("VirtualJoystickState").AddComponent<VirtualJoystickState>();
