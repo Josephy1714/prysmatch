@@ -54,7 +54,7 @@ function makeCar(color,id,length){
   const wg=new THREE.Group();wg.position.set(x,.29,z);g.add(wg);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.17,24),dark);tire.rotation.z=Math.PI/2;tire.castShadow=true;wg.add(tire);
   const rim=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.18,20),chrome);rim.rotation.z=Math.PI/2;wg.add(rim);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.19,16),std(0x414a50,.3,.75));hub.rotation.z=Math.PI/2;wg.add(hub);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.19,16),std(0xaab9c0,.12,1));hub.rotation.z=Math.PI/2;wg.add(hub);
   wheels.push(wg);
  }
  // Rear-view mirror, exhaust and subtle roof antenna
@@ -288,6 +288,21 @@ function queueExit(v){
  v.cells.forEach(([r,c])=>{if(occupancy[r][c]===v.id)occupancy[r][c]=-1});
  animateExit(v);
 }
+function exitBoxesOverlap(aPos,aYaw,aLen,bPos,bYaw,bLen){
+ // Separating-axis test for the actual rotated car footprints. A small
+ // clearance margin prevents bodywork from touching even at frame boundaries.
+ const halfA=[.63+.16,aLen*CELL*.36+.16],halfB=[.63+.16,bLen*CELL*.36+.16];
+ const axes=[new THREE.Vector2(Math.sin(aYaw),Math.cos(aYaw)),new THREE.Vector2(Math.cos(aYaw),-Math.sin(aYaw)),new THREE.Vector2(Math.sin(bYaw),Math.cos(bYaw)),new THREE.Vector2(Math.cos(bYaw),-Math.sin(bYaw))];
+ const delta=new THREE.Vector2(aPos.x-bPos.x,aPos.z-bPos.z);
+ const axA=axes[0],sideA=axes[1],axB=axes[2],sideB=axes[3];
+ const basis=[[axA,halfA[1],halfA[0]],[sideA,halfA[0],halfA[1]],[axB,halfB[1],halfB[0]],[sideB,halfB[0],halfB[1]]];
+ for(const [axis,unusedA,unusedB] of basis){
+  const ra=halfA[1]*Math.abs(axis.dot(axA))+halfA[0]*Math.abs(axis.dot(sideA));
+  const rb=halfB[1]*Math.abs(axis.dot(axB))+halfB[0]*Math.abs(axis.dot(sideB));
+  if(Math.abs(delta.dot(axis))>=ra+rb)return false;
+ }
+ return true;
+}
 function animateExit(v){
  activeAnimations++;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
@@ -323,9 +338,11 @@ function animateExit(v){
   const leaders=vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
   let blockedBy=null;
   for(const lead of leaders){
+   const yaw=Math.atan2(desired.tx,desired.tz);
    const distance=desired.pos.distanceTo(lead.group.position);
-   const gap=(v.len+lead.len)*.42+.9;
-   if(distance<gap){blockedBy=lead;break}
+   const sameFlow=Math.cos(yaw-lead.group.rotation.y)>.72;
+   const followingGap=(v.len+lead.len)*CELL*.36+.72;
+   if(exitBoxesOverlap(desired.pos,yaw,v.len,lead.group.position,lead.group.rotation.y,lead.len)||(sameFlow&&distance<followingGap)){blockedBy=lead;break}
   }
   if(pausedAt===null&&blockedBy){
    pausedAt=now;
