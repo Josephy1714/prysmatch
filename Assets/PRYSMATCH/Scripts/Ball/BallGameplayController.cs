@@ -19,6 +19,7 @@ namespace Prysmatch.Ball
         [SerializeField, Range(0f, 1f)] private float loftedPassLift = 0.55f;
 
         public PlayerAgent CurrentOwner { get; private set; }
+        public BallController Ball => ball;
         public Vector3 BallPosition => ball != null ? ball.transform.position : transform.position;
         public event System.Action<PlayerAgent> PossessionChanged;
 
@@ -82,6 +83,14 @@ namespace Prysmatch.Ball
         {
             if (CurrentOwner == null) return;
             ReleaseOwner();
+        }
+
+        /// Resets the ball after a goal or at a new kick-off.
+        public void ResetToKickoff(Vector3 position)
+        {
+            if (ball == null) return;
+            ball.ResetBall(position);
+            SetOwner(null);
         }
 
         private void TryClaimLooseBall()
