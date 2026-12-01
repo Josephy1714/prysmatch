@@ -42,13 +42,21 @@ namespace Prysmatch.Teams
             {
                 if (player == null || player.Team != team || player.IsUserControlled) continue;
 
+                Vector3 basePosition = Formation433.Positions[player.FormationSlot];
+
                 if (player.Role == PlayerRole.Goalkeeper)
                 {
-                    player.SetMoveInput(Vector2.zero, false);
+                    // Keeper tracks the ball laterally and edges off the line when danger approaches.
+                    float keeperX = Mathf.Clamp(ballInTeamSpace.x * 0.28f, -3.8f, 3.8f);
+                    float keeperZ = basePosition.z;
+                    if (ballInTeamSpace.z < -7f)
+                        keeperZ = Mathf.Clamp(ballInTeamSpace.z + 5f, basePosition.z, basePosition.z + 7f);
+
+                    Vector3 keeperTarget = formationAnchor.TransformPoint(
+                        teamDirection * new Vector3(keeperX, 0f, keeperZ));
+                    MovePlayerToward(player, keeperTarget, 0.45f);
                     continue;
                 }
-
-                Vector3 basePosition = Formation433.Positions[player.FormationSlot];
                 float lateralShift = Mathf.Clamp(ballInTeamSpace.x * 0.22f, -8f, 8f);
                 float lineShift = ballAdvanced ? 3.5f : -1.5f;
                 Vector3 targetInTeamSpace = basePosition +
@@ -59,18 +67,22 @@ namespace Prysmatch.Teams
                 if (player == pressingPlayer && Vector3.Distance(player.transform.position, ball.position) < pressureRange)
                     targetWorld = ball.position;
 
-                Vector3 offset = targetWorld - player.transform.position;
-                offset.y = 0f;
-                if (offset.magnitude <= arrivalDistance)
-                {
-                    player.SetMoveInput(Vector2.zero, false);
-                    continue;
-                }
-
-                Vector3 direction = offset.normalized;
-                bool sprint = offset.magnitude > 7f;
-                player.SetMoveInput(new Vector2(direction.x, direction.z), sprint);
+                MovePlayerToward(player, targetWorld, arrivalDistance);
             }
+        }
+
+        private void MovePlayerToward(PlayerAgent player, Vector3 targetWorld, float stopDistance)
+        {
+            Vector3 offset = targetWorld - player.transform.position;
+            offset.y = 0f;
+            if (offset.magnitude <= stopDistance)
+            {
+                player.SetMoveInput(Vector2.zero, false);
+                return;
+            }
+
+            Vector3 direction = offset.normalized;
+            player.SetMoveInput(new Vector2(direction.x, direction.z), offset.magnitude > 7f);
         }
 
         private void FindPressingPlayer(System.Collections.Generic.IReadOnlyList<PlayerAgent> players)
