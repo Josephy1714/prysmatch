@@ -14,7 +14,7 @@ function setQuality(value){quality=value;if(renderer){renderer.setPixelRatio(Mat
 function refreshSoundUI(){const b=$('#sound');if(b)b.textContent=sfxOn?'SFX ON':'SFX OFF';const s=$('#settingSfx');if(s)s.checked=sfxOn;const h=$('#settingHaptics');if(h)h.checked=hapticsOn;const v=$('#ambienceVolume');if(v)v.value=String(ambienceVolume);const q=$('#qualitySelect');if(q)q.value=quality}
 function achievementList(){let cleared=[];try{cleared=JSON.parse(localStorage.gridlockClearedStages||'[]')}catch{}const n=cleared.length;return [{name:'FIRST ESCAPE',desc:'Clear your first stage',ok:n>=1},{name:'SIX STAGES DOWN',desc:'Clear six different stages',ok:n>=6},{name:'TRAFFIC VETERAN',desc:'Clear 15 stages',ok:n>=15},{name:'GRIDLOCK MASTER',desc:'Clear all 30 stages',ok:n>=30}]}
 function updateMenuStats(){let cleared=[];try{cleared=JSON.parse(localStorage.gridlockClearedStages||'[]')}catch{}const done=cleared.length,best=+localStorage.gridlockBestStage||1;const p=$('#menuProgress');if(p)p.textContent=done+' / 30 STAGES CLEARED';const b=$('#continue');if(b)b.textContent=done?'CONTINUE — STAGE '+String(Math.min(30,best)).padStart(2,'0'):'START ENGINE';const ac=$('#achievementCount');if(ac)ac.textContent=achievementList().filter(x=>x.ok).length+' / 4';}
-const carColors=[0xc7463b,0x2464a5,0xe2a23b,0x247c68,0x7353a4,0xc9d1d2,0x293d50,0xb45b7e,0x93a34c,0xe6e0d4,0x5c7181,0x9c633e];
+const carColors=[0xf02f36,0x0878e8,0xffb000,0x00a878,0x8b42e8,0xe5eaf0,0x123c70,0xf04f9a,0x91bd16,0xffeee0,0x00a9c7,0xd56a22];
 const themes=[
  {name:'MIDTOWN',place:'Central Business District',sky:0x78bde8,fog:0x91c9e9,ground:0x4d9a78,lot:0x69757d,road:0x202c3c,curb:0xffd166,build:[0x4d83b5,0xf1a65a,0x9a79c8],glass:0x153d59,leaf:0x26a269,sun:0xffedb5,intensity:3.8,night:false,accent:0x21d4fd},
  {name:'COASTLINE',place:'Harbour Promenade',sky:0x49c5d8,fog:0x8ce5dc,ground:0x8bd17c,lot:0xe8d9b5,road:0x24434b,curb:0xfff0cb,build:[0xff9f68,0x3caaa5,0xf3d37a],glass:0x155b70,leaf:0x168b68,sun:0xfff1c4,intensity:3.9,night:false,accent:0x00e5c4},
@@ -29,11 +29,11 @@ const cube=(parent,w,h,d,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THRE
 const cyl=(parent,r,len,material,x,y,z,rotZ=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o};
 function makeCar(color,id,length){
  const g=new THREE.Group();g.userData.vehicle=id;
- const paint=new THREE.MeshPhysicalMaterial({color,roughness:.085,metalness:1,clearcoat:.9,clearcoatRoughness:.022,envMapIntensity:2.1,specularIntensity:1,specularColor:0xffffff});
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.17,metalness:.72,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.05,specularIntensity:1,specularColor:0xffffff});
  const dark=std(0x10171d,.78,.18),rubber=std(0x090d11,.88),glass=new THREE.MeshPhysicalMaterial({color:0x102b3b,roughness:.1,metalness:.48,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.7});
  const chrome=new THREE.MeshPhysicalMaterial({color:0xd8e0e5,roughness:.075,metalness:1,clearcoat:.9,clearcoatRoughness:.025,envMapIntensity:2.2});
- const headMat=new THREE.MeshStandardMaterial({color:0xf4fbff,emissive:0xd9f2ff,emissiveIntensity:1.35,roughness:.18,metalness:.1});
- const tailMat=new THREE.MeshStandardMaterial({color:0xb50919,emissive:0xff1028,emissiveIntensity:1.15,roughness:.2,metalness:.15});
+ const headMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xc8edff,emissiveIntensity:2.2,roughness:.14,metalness:.05});
+ const tailMat=new THREE.MeshStandardMaterial({color:0xff172c,emissive:0xff001e,emissiveIntensity:1.9,roughness:.16,metalness:.05});
  const depth=length*CELL*.72,width=1.26,bodyY=.48,front=depth/2,rear=-depth/2;
  // Main sculpted body and separate hood/deck volumes.
  rounded(g,width,bodyY,depth,paint,0,.5,0,.17);
@@ -52,20 +52,25 @@ function makeCar(color,id,length){
   cube(g,.022,.022,depth*.67,chrome,x,.69,0);
   rounded(g,.026,.2,depth*.68,chrome,x*1.01,.49,0,.025);
  }
- // FRONT: wide black grille, two bright LED headlamps and a metallic lower splitter.
- rounded(g,width*.82,.17,.105,paint,0,.455,front-.035,.045);
- rounded(g,width*.43,.145,.035,dark,0,.49,front+.018,.025);
- for(let k=0;k<3;k++)cube(g,width*.34,.012,.018,chrome,0,.455+k*.032,front+.039);
- for(const x of [-.47,.47]){
-  rounded(g,.25,.115,.055,headMat,x,.585,front-.035,.035);
-  rounded(g,.27,.035,.035,headMat,x,.515,front+.005,.015);
+ // FRONT: prominent grille plus top-facing twin LED eyebrows, readable from the gameplay camera.
+ rounded(g,width*.84,.18,.12,paint,0,.455,front-.035,.045);
+ rounded(g,width*.48,.15,.045,dark,0,.49,front+.018,.025);
+ for(let k=0;k<3;k++)cube(g,width*.38,.014,.02,chrome,0,.455+k*.034,front+.044);
+ for(const x of [-.46,.46]){
+  rounded(g,.29,.13,.07,headMat,x,.59,front-.045,.035);
+  rounded(g,.28,.035,.18,headMat,x,.675,front-.19,.025);
  }
- rounded(g,width*.76,.055,.12,chrome,0,.365,front-.015,.025);
- // REAR: unmistakable full-width red LED signature and a recessed number plate.
- rounded(g,width*.82,.16,.105,paint,0,.455,rear+.035,.045);
- rounded(g,width*.72,.075,.035,dark,0,.485,rear-.018,.02);
- rounded(g,width*.66,.075,.045,tailMat,0,.59,rear+.005,.025);
- for(const x of [-.48,.48])rounded(g,.2,.13,.045,tailMat,x,.57,rear+.012,.035);
+ // Two bright hood creases point toward the front; these remain visible in a high camera view.
+ for(const x of [-.27,.27])rounded(g,.035,.018,depth*.19,chrome,x,.765,front-depth*.15,.012);
+ rounded(g,width*.78,.055,.13,chrome,0,.365,front-.015,.025);
+ // REAR: broad red lightbar, separate corner lamps and visible rear plate.
+ rounded(g,width*.82,.16,.11,paint,0,.455,rear+.035,.045);
+ rounded(g,width*.76,.085,.045,dark,0,.49,rear-.018,.02);
+ rounded(g,width*.72,.065,.045,tailMat,0,.625,rear+.015,.025);
+ rounded(g,.23,.14,.05,tailMat,-.48,.57,rear+.015,.03);
+ rounded(g,.23,.14,.05,tailMat,.48,.57,rear+.015,.03);
+ // Rear light signature also faces upward so it is distinguishable from the elevated camera.
+ rounded(g,width*.68,.025,.12,tailMat,0,.775,rear+depth*.13,.018);
  rounded(g,.34,.105,.025,chrome,0,.425,rear-.045,.018);
  rounded(g,.26,.065,.018,dark,0,.428,rear-.062,.012);
  // Side mirrors, door handles and subtle side skirts.
