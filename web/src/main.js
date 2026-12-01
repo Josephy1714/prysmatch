@@ -176,7 +176,7 @@ function driveSound(dir){if(!sfxOn)return;const c=audio(),now=c.currentTime;
  const tire=c.createBufferSource();tire.buffer=noiseBuffer(c,2.1);const tf=c.createBiquadFilter(),tg=c.createGain();tf.type='highpass';tf.frequency.value=500;tg.gain.setValueAtTime(.0001,now);tg.gain.linearRampToValueAtTime(.018,now+.45);tg.gain.exponentialRampToValueAtTime(.0001,now+2.1);tire.connect(tf);tf.connect(tg);tg.connect(pan);tire.start(now);
 }
 function blockedSound(){if(!sfxOn)return;const c=audio(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(155,c.currentTime);o.frequency.exponentialRampToValueAtTime(95,c.currentTime+.16);g.gain.setValueAtTime(.04,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.2);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.22)}
-function stopMusic(){musicOn=false;$('#musicToggle').textContent='MUSIC UNAVAILABLE';say('Original soundtrack generation is waiting for audio credits')}
+function stopMusic(showNotice=false){musicOn=false;$('#musicToggle').textContent='SCORE PENDING';if(showNotice)say('Original soundtrack is not included yet — audio credits are required')}
 function exitCar(v){
  if(animating)return;animating=true;moves++;$('#moves').textContent=moves;engineStart();
  const dir=v.dir,dx=v.orient==='h'?dir:0,dz=v.orient==='v'?dir:0;
@@ -232,7 +232,7 @@ $('#next').onclick=()=>load(level===30?1:level+1);
 $('#levelsBtn').onclick=makeLevelPicker;
 $('#closeLevels').onclick=()=>$('#levels').classList.add('hide');
 $('#sound').onclick=()=>{sfxOn=!sfxOn;$('#sound').textContent=sfxOn?'SFX ON':'SFX OFF';if(sfxOn)audio()};
-$('#musicToggle').onclick=stopMusic;
+$('#musicToggle').onclick=()=>stopMusic(true);
 $('#homeBtn').onclick=()=>{$('#home').classList.remove('hide')};
 $('#restart').onclick=()=>load(level);
 $('#how').onclick=()=>$('#howModal').classList.remove('hide');
