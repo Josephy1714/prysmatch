@@ -19,7 +19,6 @@ function layout(n){
  return a;
 }
 const cells=c=>Array.from({length:c.len},(_,i)=>[c.x+(c.axis==='H'?i:0),c.y+(c.axis==='V'?i:0)]);
-function layout(n){let a=base[(n-1)%base.length].map((v,i)=>({id:i,x:v[0],y:v[1],len:v[2],axis:v[3],target:i===0}));return a}
 function occupied(skip){let s=new Set;cars.forEach(c=>{if(c!==skip)cells(c).forEach(([x,y])=>s.add(x+','+y))});return s}
 function valid(c,skip){let o=occupied(skip);return cells(c).every(([x,y])=>x>=0&&y>=0&&x<6&&y<6&&!o.has(x+','+y))}
 function draw(){board.innerHTML='';for(let i=0;i<36;i++){let d=document.createElement('i');d.className='cell';board.append(d)}
