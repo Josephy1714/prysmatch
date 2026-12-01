@@ -21,7 +21,6 @@ namespace Prysmatch.Teams
         [SerializeField] private Transform homeAnchor;
         [SerializeField] private Transform awayAnchor;
 
-        [Header("Formation")]
         private readonly List<PlayerAgent> spawnedPlayers = new List<PlayerAgent>(22);
         private readonly HashSet<int> usedHomeSubstitutes = new HashSet<int>();
         private readonly HashSet<int> usedAwaySubstitutes = new HashSet<int>();
