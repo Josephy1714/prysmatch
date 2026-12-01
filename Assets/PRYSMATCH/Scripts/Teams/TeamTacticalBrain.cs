@@ -28,7 +28,6 @@ namespace Prysmatch.Teams
             if (squadSpawner == null || formationAnchor == null || ball == null) return;
 
             var players = squadSpawner.SpawnedPlayers;
-            float attackSign = team == TeamSide.Home ? 1f : -1f;
             Quaternion teamDirection = team == TeamSide.Home
                 ? Quaternion.identity
                 : Quaternion.Euler(0f, 180f, 0f);
