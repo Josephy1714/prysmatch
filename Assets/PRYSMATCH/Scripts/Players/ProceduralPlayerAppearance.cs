@@ -124,12 +124,16 @@ namespace Prysmatch.Players
                 AddLoft(side < 0 ? "LeftThigh" : "RightThigh", visualRoot, new Vector3(lx, 0.72f, 0), skinMat,
                     new[] { new Vector3(0.105f, 0.10f, 0.095f), new Vector3(0.09f, 0.085f, 0.08f),
                             new Vector3(0.068f, 0.065f, 0.065f) }, new[] { 0f, 0.18f, 0.36f });
-                Transform thigh = visualRoot.Find(side < 0 ? "LeftThigh" : "RightThigh");\n                if (thigh != null) thigh.localRotation = Quaternion.Euler(180f, 0f, 0f);\n                AddEllipsoid("Knee", visualRoot, new Vector3(lx, 0.34f, 0.005f),
+                Transform thigh = visualRoot.Find(side < 0 ? "LeftThigh" : "RightThigh");
+                if (thigh != null) thigh.localRotation = Quaternion.Euler(180f, 0f, 0f);
+                AddEllipsoid("Knee", visualRoot, new Vector3(lx, 0.34f, 0.005f),
                     new Vector3(0.069f, 0.07f, 0.068f), skinMat);
                 AddLoft(side < 0 ? "LeftSockCalf" : "RightSockCalf", visualRoot, new Vector3(lx, 0.34f, 0), socksMat,
                     new[] { new Vector3(0.061f, 0.06f, 0.06f), new Vector3(0.052f, 0.05f, 0.05f),
                             new Vector3(0.044f, 0.043f, 0.043f) }, new[] { 0f, 0.17f, 0.34f });
-                Transform calf = visualRoot.Find(side < 0 ? "LeftSockCalf" : "RightSockCalf");\n                if (calf != null) calf.localRotation = Quaternion.Euler(180f, 0f, 0f);\n                AddEllipsoid("Boot", visualRoot, new Vector3(lx, 0.075f, 0.045f),
+                Transform calf = visualRoot.Find(side < 0 ? "LeftSockCalf" : "RightSockCalf");
+                if (calf != null) calf.localRotation = Quaternion.Euler(180f, 0f, 0f);
+                AddEllipsoid("Boot", visualRoot, new Vector3(lx, 0.075f, 0.045f),
                     new Vector3(0.065f, 0.055f, 0.13f), bootMat);
                 AddEllipsoid("BootStudPlate", visualRoot, new Vector3(lx, 0.035f, 0.045f),
                     new Vector3(0.061f, 0.018f, 0.12f), trimMat);
