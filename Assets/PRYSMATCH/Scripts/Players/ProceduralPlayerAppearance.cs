@@ -147,24 +147,24 @@ namespace Prysmatch.Players
             float eyeY = 0.018f;
             for (int side = -1; side <= 1; side += 2)
             {
-                AddEllipsoid("EyeWhite", head, new Vector3(side * 0.043f, eyeY, 0.091f),
-                    new Vector3(0.025f, 0.014f, 0.009f), whites);
-                AddEllipsoid("Iris", head, new Vector3(side * 0.043f, eyeY, 0.100f),
-                    new Vector3(0.010f, 0.010f, 0.005f), eyes);
-                AddEllipsoid("Ear", head, new Vector3(side * 0.112f, -0.005f, 0),
-                    new Vector3(0.025f, 0.045f, 0.035f), skin);
+                AddEllipsoid("EyeWhite", head, new Vector3(side * 0.40f, eyeY * 4f, 0.86f),
+                    new Vector3(0.20f, 0.105f, 0.075f), whites);
+                AddEllipsoid("Iris", head, new Vector3(side * 0.40f, eyeY * 4f, 0.94f),
+                    new Vector3(0.085f, 0.075f, 0.045f), eyes);
+                AddEllipsoid("Ear", head, new Vector3(side * 1.0f, -0.04f, 0),
+                    new Vector3(0.20f, 0.34f, 0.25f), skin);
             }
-            AddEllipsoid("NoseBridge", head, new Vector3(0, -0.018f, 0.101f),
-                new Vector3(0.018f, 0.043f, 0.021f), skin);
-            AddEllipsoid("NoseTip", head, new Vector3(0, -0.047f, 0.113f),
-                new Vector3(0.025f, 0.018f, 0.022f), skin);
-            AddEllipsoid("Mouth", head, new Vector3(0, -0.083f, 0.094f),
-                new Vector3(0.034f, 0.008f, 0.009f), MakeMaterial("Generated mouth", new Color(0.30f, 0.10f, 0.09f)));
-            AddEllipsoid("HairCap", head, new Vector3(0, 0.105f, -0.002f),
-                new Vector3(0.108f, 0.055f, 0.102f), hair);
+            AddEllipsoid("NoseBridge", head, new Vector3(0, -0.18f, 0.94f),
+                new Vector3(0.14f, 0.30f, 0.17f), skin);
+            AddEllipsoid("NoseTip", head, new Vector3(0, -0.36f, 1.02f),
+                new Vector3(0.20f, 0.13f, 0.16f), skin);
+            AddEllipsoid("Mouth", head, new Vector3(0, -0.57f, 0.88f),
+                new Vector3(0.26f, 0.055f, 0.07f), MakeMaterial("Generated mouth", new Color(0.30f, 0.10f, 0.09f)));
+            AddEllipsoid("HairCap", head, new Vector3(0, 0.78f, -0.02f),
+                new Vector3(0.96f, 0.38f, 0.90f), hair);
             if (Range(0, 1) > 0.52f)
-                AddEllipsoid("HairTop", head, new Vector3(0, 0.139f, -0.012f),
-                    new Vector3(0.078f, 0.035f, 0.074f), hair);
+                AddEllipsoid("HairTop", head, new Vector3(0, 1.02f, -0.10f),
+                    new Vector3(0.68f, 0.25f, 0.65f), hair);
         }
 
         private Transform AddLoft(string partName, Transform parent, Vector3 position, Material material,
