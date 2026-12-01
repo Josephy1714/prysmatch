@@ -386,7 +386,7 @@ $('#next').onclick=()=>load(level===30?1:level+1);
 $('#levelsBtn').onclick=makeLevelPicker;
 $('#closeLevels').onclick=()=>$('#levels').classList.add('hide');
 $('#sound').onclick=()=>{sfxOn=!sfxOn;saveSettings();if(sfxOn){audio();startAmbience(Math.floor((level-1)/5)%themes.length)}else stopAmbience();refreshSoundUI()};
-$('#musicToggle').onclick=()=>stopMusic(true);
+
 $('#homeBtn').onclick=()=>{gamePaused=true;$('#home').classList.remove('hide');stopAmbience()};$('#restart').onclick=showRestartConfirm;
 $('#how').onclick=()=>$('#howModal').classList.remove('hide');
 $('#about').onclick=()=>$('#aboutModal').classList.remove('hide');
