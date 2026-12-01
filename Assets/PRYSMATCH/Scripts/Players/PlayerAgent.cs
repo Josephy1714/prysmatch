@@ -62,6 +62,8 @@ namespace Prysmatch.Players
             Role = role;
         }
 
+        public void SetUserControlled(bool controlled) { IsUserControlled = controlled; }
+
         public void SetMoveInput(Vector2 input, bool sprint)
         {
             moveInput = Vector2.ClampMagnitude(input, 1f);
