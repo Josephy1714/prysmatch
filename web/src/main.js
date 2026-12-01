@@ -271,7 +271,7 @@ function bumpIntoBlocker(v,blocker){
 }
 function queueExit(v){
  if(v.moving||v.exiting)return;
- v.moving=true;v.queued=true;v.cells.forEach(([r,c])=>occupancy[r][c]=-1);
+ v.moving=true;v.queued=true;
  moves++;escaped++;$('#moves').textContent=moves;$('#escaped').textContent=escaped;
  $('#left').textContent=vehicles.filter(x=>!x.exiting&&!x.queued).length;
  exitQueue.push(v);
