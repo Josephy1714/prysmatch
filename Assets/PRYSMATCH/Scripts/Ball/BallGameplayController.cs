@@ -23,6 +23,15 @@ namespace Prysmatch.Ball
         public Vector3 BallPosition => ball != null ? ball.transform.position : transform.position;
         public event System.Action<PlayerAgent> PossessionChanged;
 
+        public void ConfigureRuntime(BallController runtimeBall, MatchSquadSpawner runtimeSquads,
+            Transform homeTarget, Transform awayTarget)
+        {
+            ball = runtimeBall;
+            squads = runtimeSquads;
+            homeGoalTarget = homeTarget;
+            awayGoalTarget = awayTarget;
+        }
+
         private void Update()
         {
             if (ball == null || squads == null) return;
