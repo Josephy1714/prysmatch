@@ -300,9 +300,11 @@ function animateExit(v){
  else if(v.orient==='h'&&dir<0){control=new THREE.Vector3(-11.6,.03,sideStart.z);end=new THREE.Vector3(-11.6,.03,sideStart.z-turnRadius);tangent=new THREE.Vector3(0,0,-1)}
  else if(v.orient==='v'&&dir>0){control=new THREE.Vector3(sideStart.x,.03,11.6);end=new THREE.Vector3(sideStart.x-turnRadius,.03,11.6);tangent=new THREE.Vector3(-1,0,0)}
  else{control=new THREE.Vector3(sideStart.x,.03,-11.6);end=new THREE.Vector3(sideStart.x+turnRadius,.03,-11.6);tangent=new THREE.Vector3(1,0,0)}
- const straightDuration=Math.max(.48,straight*.075),turnDuration=.78,cruise=30,cruiseDuration=cruise/4.2,total=straightDuration+turnDuration+cruiseDuration;
+ // The exit road is just beyond the board. A short run-out is enough;
+ // the previous 30-unit cruise kept the level in a needless idle tail.
+ const straightDuration=Math.max(.48,straight*.075),turnDuration=.78,cruise=8,cruiseDuration=cruise/4.2,total=straightDuration+turnDuration+cruiseDuration;
  driveSound(dx||dz);v.tail.emissiveIntensity=1.5;
- let paused=false,horned=false,yielded=false,pausedAt=null,pausedMs=0;
+ let horned=false,yielded=false,pausedAt=null,pausedMs=0;
  const routeAt=elapsed=>{
   if(elapsed<straightDuration){const t=Math.max(0,Math.min(1,elapsed/straightDuration)),ease=t*t*(3-2*t);return {pos:start.clone().add(new THREE.Vector3(dx,0,dz).multiplyScalar(straight*ease)),tx:dx,tz:dz}}
   if(elapsed<straightDuration+turnDuration){const t=Math.max(0,Math.min(1,(elapsed-straightDuration)/turnDuration)),u=1-t,pos=sideStart.clone().multiplyScalar(u*u).add(control.clone().multiplyScalar(2*u*t)).add(end.clone().multiplyScalar(t*t)),deriv=control.clone().sub(sideStart).multiplyScalar(2*u).add(end.clone().sub(control).multiplyScalar(2*t));return {pos,tx:deriv.x,tz:deriv.z}}
@@ -312,35 +314,41 @@ function animateExit(v){
   if(v.exiting!==true)return;
   if(gamePaused){lastFrame=now;requestAnimationFrame(animate);return}
   elapsedClock+=(now-lastFrame)/1000;lastFrame=now;
-  let elapsed=elapsedClock-pausedMs/1000;let desired=routeAt(elapsed);
-  // Earlier road entrants have right of way. A following car yields for
-  // approximately two seconds, then resumes and follows the moving leader;
-  // it never waits for the leader to disappear beyond the edge of the stage.
-  const leaders=yielded?[]:vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
+  // Keep route time frozen while this car yields. A leader is any earlier
+  // exiting car still on the road; the follower never waits for it to leave
+  // the entire scene, only until a safe following gap opens.
+  let elapsed=elapsedClock-pausedMs/1000;
+  if(pausedAt!==null)elapsed-=(now-pausedAt)/1000;
+  let desired=routeAt(elapsed);
+  const leaders=vehicles.filter(o=>o!==v&&o.exiting&&o.exitOrder<v.exitOrder&&o.group.parent===scene);
   let blockedBy=null;
   for(const lead of leaders){
    const distance=desired.pos.distanceTo(lead.group.position);
-   const gap=(v.len+lead.len)*.42+.72;
+   const gap=(v.len+lead.len)*.42+.9;
    if(distance<gap){blockedBy=lead;break}
   }
-  if(blockedBy){
-   if(pausedAt===null)pausedAt=now;
-   paused=true;
-   if(!horned){hornSound();horned=true;say('HORN — yielding for 2 seconds');}
-   if(now-pausedAt<2000){requestAnimationFrame(animate);return}
-   pausedMs+=now-pausedAt;pausedAt=null;paused=false;yielded=true;
-   elapsed=(now-t0-pausedMs)/1000;desired=routeAt(elapsed);
-   driveSound(dx||dz);
-  }else{
-   if(pausedAt!==null){pausedMs+=now-pausedAt;pausedAt=null;elapsed=(now-t0-pausedMs)/1000;desired=routeAt(elapsed)}
-   if(paused){paused=false;driveSound(dx||dz)}
+  if(pausedAt===null&&blockedBy){
+   pausedAt=now;
+   if(!horned){hornSound();horned=true;say('HORN — vehicle yielding for 2 seconds');}
+  }
+  if(pausedAt!==null){
+   const waited=now-pausedAt;
+   // Give the leading vehicle a full two seconds. If it still occupies the
+   // safety gap, remain stopped (without restarting the timer) until clear.
+   if(waited<2000){requestAnimationFrame(animate);return}
+   yielded=true;
+   if(blockedBy){requestAnimationFrame(animate);return}
+   pausedMs+=waited;pausedAt=null;
+   elapsed=elapsedClock-pausedMs/1000;
+   desired=routeAt(elapsed);
   }
   v.group.position.copy(desired.pos);v.group.rotation.y=Math.atan2(desired.tx,desired.tz);
   const speed=Math.hypot(desired.tx,desired.tz);v.wheels.forEach(w=>w.rotation.x-=speed*.16);
-  if(elapsed<total||paused)requestAnimationFrame(animate);
+  if(elapsed<total)requestAnimationFrame(animate);
   else{
    scene.remove(v.group);v.moving=false;activeAnimations=Math.max(0,activeAnimations-1);
    $('#left').textContent=vehicles.filter(x=>!x.exiting).length;
+   // Finish immediately after the last vehicle's short run-out completes.
    if(escaped===vehicles.length&&activeAnimations===0)winLevel();
   }
  };requestAnimationFrame(animate)
