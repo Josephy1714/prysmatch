@@ -70,6 +70,10 @@ namespace Prysmatch.Input
                 input.SwitchPlayer();
             if (GUI.Button(new Rect(right - buttonWidth * 2.12f, bottom - buttonHeight * 2.75f, buttonWidth, buttonHeight), "JUMP", buttonStyle))
                 input.Jump();
+            if (GUI.Button(new Rect(right - buttonWidth, bottom - buttonHeight * 3.05f, buttonWidth, buttonHeight), "THROUGH", buttonStyle))
+                input.ThroughPass();
+            if (GUI.Button(new Rect(right - buttonWidth * 2.12f, bottom - buttonHeight * 3.65f, buttonWidth, buttonHeight), "TACKLE", buttonStyle))
+                input.Tackle();
 
             sprintHeld = GUI.RepeatButton(new Rect(stickRect.x + stickRect.width + 12f * scale,
                 bottom - buttonHeight, buttonWidth, buttonHeight), "SPRINT", buttonStyle);
